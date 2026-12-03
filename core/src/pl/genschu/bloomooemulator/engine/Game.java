@@ -934,6 +934,17 @@ public class Game {
         return emulator.getRenderManager().captureLogicalCanvas();
     }
 
+    /**
+     * Composes the logical canvas now, so a later {@link #captureCanvas()} in
+     * the same script sees visibility changes made before this call.
+     */
+    public void redrawCanvas() {
+        if (emulator == null || emulator.getRenderManager() == null) {
+            return;
+        }
+        emulator.getRenderManager().redrawLogicalCanvas();
+    }
+
     // ========================================
     // COLLISION TRACKING
     // ========================================

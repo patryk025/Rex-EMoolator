@@ -148,7 +148,14 @@ CANVASOBSERVER^PASTE("IMG1",0,0);
 void REDRAW()
 ```
 
-In the original engine this marks the canvas as needing repaint. In practice the engine already redraws the whole canvas every frame, so this method behaves as a no-op.
+Works like [`REFRESH`](#refresh) and then composes the canvas again right away, while the script is still running: the background and every visible object. Visibility changes made before `REDRAW` therefore reach the canvas buffer at once, not on the next frame. Scripts rely on this before [`SAVE`](#save), so that the screenshot leaves out objects they have just hidden.
+
+```
+GRPHIDE^HIDE();
+G_CURSOR^SHOW(FALSE);
+CANVASOBSERVER^REDRAW();
+CANVASOBSERVER^SAVE("$COMMON\ZOOM.IMG",2,2,$1,$2,$3,$4);
+```
 
 **Compatibility:** `REDRAW` - `PIKLIB61.DLL` ❌, `PIKLIB71.DLL` ❌, `PIKLIB72.DLL` ❌, `PIKLIB8.DLL` ⚠️ (8/10), `BlooMooWEB.dll` ✅, `BlooMooDLL.dll` ✅.
 
@@ -191,6 +198,8 @@ void SAVE(STRING imgFileName, DOUBLE xScaleFactor, DOUBLE yScaleFactor, INTEGER 
 ```
 
 Saves the current canvas view to an `.IMG` file. The seven-argument form crops a rectangle from the canvas before scaling.
+
+`SAVE` draws nothing itself. It copies the canvas as last composed, which is the frame from before the current script. For the screenshot to include changes made in the same script (a `HIDE`, for example), call [`REDRAW`](#redraw) first. Scaling is nearest neighbour, with no smoothing: the result is `(int)(width * xScaleFactor)` × `(int)(height * yScaleFactor)` and the source pixel is `(int)(x / xScaleFactor)`, `(int)(y / yScaleFactor)`.
 
 **Parameters**
 

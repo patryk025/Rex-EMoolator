@@ -80,6 +80,15 @@ public class RenderManager implements Disposable {
         presentLogicalCanvas();
     }
 
+    /**
+     * Composes the logical canvas immediately, outside the frame's render phase,
+     * like CWindow::Redraw does when CANVAS_OBSERVER.REDRAW runs it. The window
+     * itself is not presented; the next frame does that.
+     */
+    public void redrawLogicalCanvas() {
+        renderLogicalCanvas();
+    }
+
     private void renderLogicalCanvas() {
         canvasBuffer.begin();
         try {

@@ -148,7 +148,14 @@ CANVASOBSERVER^PASTE("IMG1",0,0);
 void REDRAW()
 ```
 
-W oryginalnym silniku oznacza kanwę jako wymagającą ponownego rysowania. W praktyce silnik i tak rysuje całość każdą klatkę, więc metoda zachowuje się jak no-op.
+Działa jak [`REFRESH`](#refresh), a dodatkowo od razu, jeszcze w trakcie skryptu, składa kanwę na nowo: tło i wszystkie widoczne obiekty. Zmiany widoczności wykonane przed `REDRAW` trafiają więc do bufora kanwy natychmiast, a nie dopiero w następnej klatce. Skrypty korzystają z tego przed [`SAVE`](#save), żeby zrzut nie zawierał obiektów ukrytych chwilę wcześniej.
+
+```
+GRPHIDE^HIDE();
+G_CURSOR^SHOW(FALSE);
+CANVASOBSERVER^REDRAW();
+CANVASOBSERVER^SAVE("$COMMON\ZOOM.IMG",2,2,$1,$2,$3,$4);
+```
 
 **Kompatybilność:** `REDRAW` - `PIKLIB61.DLL` ❌, `PIKLIB71.DLL` ❌, `PIKLIB72.DLL` ❌, `PIKLIB8.DLL` ⚠️ (8/10), `BlooMooWEB.dll` ✅, `BlooMooDLL.dll` ✅.
 
@@ -191,6 +198,8 @@ void SAVE(STRING imgFileName, DOUBLE xScaleFactor, DOUBLE yScaleFactor, INTEGER 
 ```
 
 Zapisuje aktualny widok kanwy do pliku `.IMG`. Forma siedmioargumentowa pozwala wyciąć prostokąt kanwy przed skalowaniem.
+
+`SAVE` niczego nie rysuje. Kopiuje ostatnio złożoną kanwę, czyli klatkę sprzed bieżącego skryptu. Żeby zrzut uwzględnił zmiany zrobione w tym samym skrypcie (np. `HIDE`), trzeba najpierw wywołać [`REDRAW`](#redraw). Skalowanie odbywa się metodą najbliższego sąsiada, bez wygładzania: rozmiar wyniku to `(int)(szerokość * xScaleFactor)` × `(int)(wysokość * yScaleFactor)`, a piksel źródłowy to `(int)(x / xScaleFactor)`, `(int)(y / yScaleFactor)`.
 
 **Parametry**
 

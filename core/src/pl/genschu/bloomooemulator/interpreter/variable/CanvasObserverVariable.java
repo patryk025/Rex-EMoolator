@@ -100,6 +100,48 @@ public record CanvasObserverVariable(
         return 1f;
     }
 
+    private static void invalidateImages(MethodContext ctx) {
+        ctx.getGame().getCurrentSceneContext().getGraphicsVariables().values()
+                .forEach(variable -> {
+                    if (variable instanceof ImageVariable img) {
+                        img.invalidate();
+                    }
+                });
+    }
+
+    /**
+     * Scales like CGraphicsObject::Scale in PIKLIB8: nearest neighbor without
+     * filtering, destination size {@code (int) (size * scale)} and source pixel
+     * {@code (int) (destination / scale)}. The caller owns the returned pixmap.
+     */
+    static Pixmap scaleNearest(Pixmap source, double xScale, double yScale) {
+        int sourceWidth = source.getWidth();
+        int sourceHeight = source.getHeight();
+        int scaledWidth = (int) (sourceWidth * xScale);
+        int scaledHeight = (int) (sourceHeight * yScale);
+        Pixmap scaled = new Pixmap(scaledWidth, scaledHeight, source.getFormat());
+
+        ByteBuffer from = source.getPixels();
+        ByteBuffer to = scaled.getPixels();
+        int bytesPerPixel = from.capacity() / (sourceWidth * sourceHeight);
+        int[] sourceColumns = new int[scaledWidth];
+        for (int x = 0; x < scaledWidth; x++) {
+            sourceColumns[x] = (int) (x / xScale);
+        }
+        for (int y = 0; y < scaledHeight; y++) {
+            int sourceRow = (int) (y / yScale) * sourceWidth;
+            int scaledRow = y * scaledWidth;
+            for (int x = 0; x < scaledWidth; x++) {
+                int fromOffset = (sourceRow + sourceColumns[x]) * bytesPerPixel;
+                int toOffset = (scaledRow + x) * bytesPerPixel;
+                for (int i = 0; i < bytesPerPixel; i++) {
+                    to.put(toOffset + i, from.get(fromOffset + i));
+                }
+            }
+        }
+        return scaled;
+    }
+
     private static byte[] pixmapToByteArray(Pixmap pixmap) {
         ByteBuffer buffer = pixmap.getPixels();
         byte[] byteArray = new byte[buffer.remaining()];
@@ -194,20 +236,17 @@ public record CanvasObserverVariable(
         })),
 
         Map.entry("REDRAW", MethodSpec.of((self, args, ctx) -> {
-            // In the original this marks the canvas dirty and notifies observers. The emulator
-            // redraws the canvas every frame anyway, so there is nothing to do here.
+            // PIKLIB8 by REDRAW composes the back buffer at once. Scripts hide objects,
+            // call REDRAW and SAVE in one go, so SAVE must not read the frame drawn before the HIDE.
+            invalidateImages(ctx);
+            ctx.getGame().redrawCanvas();
             return MethodResult.noReturn();
         })),
 
         Map.entry("REFRESH", MethodSpec.of((self, args, ctx) -> {
             // technically in original it sets all canvas as dirty for redraw, but as I do that in every frame
             // just simply invalidate all IMAGE variables
-            ctx.getGame().getCurrentSceneContext().getGraphicsVariables().values()
-                    .forEach(variable -> {
-                        if (variable instanceof ImageVariable img) {
-                            img.invalidate();
-                        }
-                    });
+            invalidateImages(ctx);
             return MethodResult.noReturn();
         })),
 
@@ -275,18 +314,7 @@ public record CanvasObserverVariable(
                 croppedPixmap.setBlending(Pixmap.Blending.None);
                 croppedPixmap.drawPixmap(pixmap, 0, 0, xLeft, yTop, cropWidth, cropHeight);
 
-                scaledPixmap = new Pixmap(scaledWidth, scaledHeight, croppedPixmap.getFormat());
-                scaledPixmap.setBlending(Pixmap.Blending.None);
-                scaledPixmap.drawPixmap(
-                        croppedPixmap,
-                        0,
-                        0,
-                        croppedPixmap.getWidth(),
-                        croppedPixmap.getHeight(),
-                        0,
-                        0,
-                        scaledPixmap.getWidth(),
-                        scaledPixmap.getHeight());
+                scaledPixmap = scaleNearest(croppedPixmap, xScaleFactor, yScaleFactor);
 
                 ImageSaver.saveScreenshot(
                         ctx.getGame(),

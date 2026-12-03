@@ -19,10 +19,13 @@ import pl.genschu.bloomooemulator.interpreter.variable.ImageVariable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CanvasObserverVariableTest {
     private Context context;
+    private Game game;
     private CanvasObserverVariable observer;
 
     @BeforeAll
@@ -33,7 +36,7 @@ class CanvasObserverVariableTest {
     @BeforeEach
     void setUp() {
         context = new ContextBuilder().build();
-        Game game = mock(Game.class);
+        game = mock(Game.class);
         context.setGame(game);
         when(game.getCurrentSceneContext()).thenReturn(context);
         observer = new CanvasObserverVariable("CANVAS");
@@ -49,6 +52,20 @@ class CanvasObserverVariableTest {
         assertEquals("IMAGE", graphicsAt(10, 20).toStringValue().value());
         assertSame(NullValue.INSTANCE, graphicsAt(30, 20));
         assertSame(NullValue.INSTANCE, graphicsAt(10, 40));
+    }
+
+    @Test
+    void redrawComposesCanvasBeforeReturning() {
+        MethodHelper.callWithContext(context, observer, "REDRAW");
+
+        verify(game).redrawCanvas();
+    }
+
+    @Test
+    void refreshDoesNotComposeCanvas() {
+        MethodHelper.callWithContext(context, observer, "REFRESH");
+
+        verify(game, never()).redrawCanvas();
     }
 
     private Value graphicsAt(int x, int y) {
