@@ -10,4 +10,5 @@ Narzędzia deweloperskie i diagnostyczne. Nie są częścią budowanej aplikacji
 | `piklib8-probe/` | sonda do `PIKLIB8.DLL` używana przy odtwarzaniu zachowań oryginalnego silnika. |
 | `pikhost/` | 32-bitowy host uruchamiający prawdziwy interpreter skryptów z oryginalnych DLL-ek (PIKLIB 7.2/8, BlooMoo) bez gry. |
 | `crosscheck/` | przypadki testowe puszczane przez wszystkie wersje silnika (`pikhost`) i porównywane z emulatorem (`gradlew :core:crosscheck`). Wyniki silników trzyma `engine-results.json`. |
+| `crosscheck/viewer.py` | desktopowy podgląd manifestu pikhosta: wyszukiwanie, filtry silników/statusów/różnic, grupy wyników, CNV i wartości po krokach. Uruchom `python tools/crosscheck/viewer.py` (opcjonalnie podaj ścieżkę do innego manifestu JSON). Wymaga Pythona z Tkinter, bez dodatkowych pakietów. |
 | `riwc_physics_trace_frida.js` | skrypt Fridy zrzucający przebieg fizyki z oryginalnej gry (por. `PhysicsTraceWriter`). |
