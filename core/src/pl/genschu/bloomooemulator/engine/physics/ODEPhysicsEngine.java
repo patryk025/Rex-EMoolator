@@ -36,6 +36,9 @@ public class ODEPhysicsEngine implements IPhysicsEngine {
     private final List<DTriMeshData> triMeshDatas = new ArrayList<>();
     private PhysicsTraceWriter traceWriter;
 
+    static final double SEKAI_WORLD_ERP = 0.8;
+    static final double SEKAI_WORLD_CFM = 1e-5;
+
     // Session-long running dt average for lag-spike smoothing
     private double dtTotal = 0.0;
     private long dtFrames = 0;
@@ -81,6 +84,11 @@ public class ODEPhysicsEngine implements IPhysicsEngine {
 
         world = OdeHelper.createWorld();
         world.setGravity(0, -9.8100004, 0);
+        // Sekai sets these right after dWorldCreate. ODE copies
+        // them into every joint created later as its stop ERP/CFM; ode4j's own defaults
+        // (0.2, 1e-10) make long joint chains stiff enough to blow up.
+        world.setERP(SEKAI_WORLD_ERP);
+        world.setCFM(SEKAI_WORLD_CFM);
 
         dtTotal = 0.0;
         dtFrames = 0;
@@ -889,27 +897,34 @@ public class ODEPhysicsEngine implements IPhysicsEngine {
         if (body2 == null) {
             Gdx.app.log("ODEPhysicsEngine", "No second body supplied for joint. Joining to world.");
         }
-        DHingeJoint joint = OdeHelper.createHingeJoint(body1.getWorld());
-
         if (go.getJoint() != null) {
             DJoint oldJoint = (DJoint) go.getJoint();
             oldJoint.setFeedback(null);
             oldJoint.destroy();
         }
+
+        DJoint joint;
+        if (lowStop == 0.0 && highStop == 0.0) {
+            // Sekai builds this as a hinge with LoStop == HiStop == 0: a weld held by one
+            // bilateral limit row. ode4j's LCP cannot cope with such welds once they share an
+            // island with other joints and contacts (NUREK's 117-119-118 against the chain blew
+            // up within a frame), so we lock the same six degrees of freedom with a fixed joint.
+            // Both take their ERP/CFM from the world, so the constraint stays the same.
+            DFixedJoint fixed = OdeHelper.createFixedJoint(world);
+            fixed.attach(body1, body2);
+            fixed.setFixed();
+            joint = fixed;
+        } else {
+            DHingeJoint hinge = OdeHelper.createHingeJoint(world);
+            hinge.attach(body1, body2);
+            hinge.setAxis(hingeAxisX, hingeAxisY, hingeAxisZ);
+            hinge.setAnchor(anchorX, anchorY, anchorZ);
+            hinge.setParamLoStop(lowStop);
+            hinge.setParamHiStop(highStop);
+            joint = hinge;
+        }
         go.setJoint(joint, (float) limitMotor);
-
-        if (limitMotor <= 0.0) {
-            joint.setFeedback(null);
-        }
-        else {
-            joint.setFeedback((DJoint.DJointFeedback) go.getJointFeedback());
-        }
-
-        joint.attach(body1, body2);
-        joint.setAxis(hingeAxisX, hingeAxisY, hingeAxisZ);
-        joint.setAnchor(anchorX, anchorY, anchorZ);
-        joint.setParamLoStop(lowStop);
-        joint.setParamHiStop(highStop);
+        joint.setFeedback(limitMotor <= 0.0 ? null : (DJoint.DJointFeedback) go.getJointFeedback());
     }
 
     @Override
