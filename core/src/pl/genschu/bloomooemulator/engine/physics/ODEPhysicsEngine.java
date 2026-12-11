@@ -584,7 +584,7 @@ public class ODEPhysicsEngine implements IPhysicsEngine {
         double reportedDt = smoothDeltaTime(timer.calculateStepSize());
         double usedDt = stepSimulation(reportedDt);
         writeTraceFrame(reportedDt, usedDt);
-        return usedDt;
+        return Math.max(reportedDt, 0.0);
     }
 
     private void writeTraceFrame(double reportedDt, double usedDt) {
