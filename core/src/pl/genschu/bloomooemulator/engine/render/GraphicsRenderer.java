@@ -330,7 +330,12 @@ class AlphaMaskRenderer implements Disposable {
     }
 
     /**
-     * Renders object with alpha mask
+     * Renders an image whose alpha was merged with a mask by MERGEALPHA.
+     *
+     * <p>BlooMoo overwrites the image's alpha with the mask's inside the mask's area and keeps
+     * the image's own alpha elsewhere; opacity applies on top. We rebuild that alpha in the
+     * destination alpha channel (a scratch channel: the canvas is presented without blending)
+     * and then draw the colors weighted by it.
      */
     public void renderWithAlphaMask(ImageVariable imageVariable, CanvasRect rect,
                                     CanvasRect clippingRect,
@@ -340,63 +345,64 @@ class AlphaMaskRenderer implements Disposable {
             return;
         }
 
+        float opacity = imageVariable.getOpacity();
         Image maskImage = alphaMask.mask().getImage();
         if (maskImage == null || maskImage.getImageTexture() == null) {
-            OpenGlRect destination = GraphicsRenderer.imageDestination(rect);
-            batch.setColor(1, 1, 1, imageVariable.getOpacity());
-            batch.draw(image.getImageTexture(),
-                    GraphicsRenderer.asFloat(destination.x()),
-                    GraphicsRenderer.asFloat(destination.y()),
-                    GraphicsRenderer.asFloat(destination.width()),
-                    GraphicsRenderer.asFloat(destination.height()));
+            batch.setColor(1, 1, 1, opacity);
+            draw(image.getImageTexture(), rect, clippingRect);
+            batch.setColor(1, 1, 1, 1);
             return;
         }
 
         batch.flush();
+        try {
+            // Destination alpha = the image's own alpha times its opacity.
+            Gdx.gl.glColorMask(false, false, false, true);
+            batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ZERO);
+            batch.setColor(1, 1, 1, opacity);
+            draw(image.getImageTexture(), rect, null);
 
-        // Write mask alpha into the destination alpha channel only
-        Gdx.gl.glColorMask(false, false, false, true);
-        batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ZERO);
-        batch.setColor(1, 1, 1, 1);
-        OpenGlRect maskDestination = CanvasCoordinateSystem.toOpenGl(alphaMask.bounds());
-        batch.draw(maskImage.getImageTexture(),
-                GraphicsRenderer.asFloat(maskDestination.x()),
-                GraphicsRenderer.asFloat(maskDestination.y()),
-                GraphicsRenderer.asFloat(maskDestination.width()),
-                GraphicsRenderer.asFloat(maskDestination.height()));
-        batch.flush();
+            // Inside the part of the mask that lies on the image, the mask's alpha replaces it.
+            CanvasRect maskRect = alphaMask.boundsFor(rect, maskImage);
+            CanvasRect maskOnImage = rect.intersection(maskRect).orElse(null);
+            if (maskOnImage != null) {
+                drawClipped(maskImage.getImageTexture(), maskRect, maskOnImage);
+            }
+            batch.flush();
 
-        // Draw the image modulated by the destination alpha we just wrote
-        Gdx.gl.glColorMask(true, true, true, true);
-        batch.setBlendFunction(GL20.GL_DST_ALPHA, GL20.GL_ONE_MINUS_DST_ALPHA);
-        batch.setColor(1, 1, 1, imageVariable.getOpacity());
-
-        // Rendering image
-        if (clippingRect != null) {
-            renderWithClipping(image, rect, clippingRect);
-        } else {
-            OpenGlRect destination = GraphicsRenderer.imageDestination(rect);
-            batch.draw(image.getImageTexture(),
-                    GraphicsRenderer.asFloat(destination.x()),
-                    GraphicsRenderer.asFloat(destination.y()),
-                    GraphicsRenderer.asFloat(destination.width()),
-                    GraphicsRenderer.asFloat(destination.height()));
+            // Draw the colors weighted by the destination alpha built above.
+            Gdx.gl.glColorMask(true, true, true, true);
+            batch.setBlendFunction(GL20.GL_DST_ALPHA, GL20.GL_ONE_MINUS_DST_ALPHA);
+            batch.setColor(1, 1, 1, 1);
+            draw(image.getImageTexture(), rect, clippingRect);
+            batch.flush();
+        } finally {
+            Gdx.gl.glColorMask(true, true, true, true);
+            batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            batch.setColor(1, 1, 1, 1);
         }
-
-        batch.flush();
-
-        // Restoring default settings
-        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        batch.setColor(1, 1, 1, 1);
     }
 
-    private void renderWithClipping(Image image, CanvasRect rect, CanvasRect clippingRect) {
+    private void draw(Texture texture, CanvasRect rect, CanvasRect clippingRect) {
+        if (clippingRect != null) {
+            drawClipped(texture, rect, clippingRect);
+            return;
+        }
+        OpenGlRect destination = GraphicsRenderer.imageDestination(rect);
+        batch.draw(texture,
+                GraphicsRenderer.asFloat(destination.x()),
+                GraphicsRenderer.asFloat(destination.y()),
+                GraphicsRenderer.asFloat(destination.width()),
+                GraphicsRenderer.asFloat(destination.height()));
+    }
+
+    private void drawClipped(Texture texture, CanvasRect rect, CanvasRect clippingRect) {
         if (!LogicalScissor.enable(batch, clippingRect)) {
             return;
         }
         try {
             OpenGlRect destination = GraphicsRenderer.imageDestination(rect);
-            batch.draw(image.getImageTexture(),
+            batch.draw(texture,
                     GraphicsRenderer.asFloat(destination.x()),
                     GraphicsRenderer.asFloat(destination.y()),
                     GraphicsRenderer.asFloat(destination.width()),

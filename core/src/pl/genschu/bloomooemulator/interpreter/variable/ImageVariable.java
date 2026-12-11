@@ -245,7 +245,15 @@ public record ImageVariable(
         state.renderOrder = RenderOrder.next();
     }
 
-    public record AlphaMaskBinding(ImageVariable mask, CanvasRect bounds) {}
+    /** MERGEALPHA state: the mask and where its top-left corner lies, in the image's own pixels. */
+    public record AlphaMaskBinding(ImageVariable mask, int offsetX, int offsetY) {
+        /** Canvas area the mask covers while the image is drawn at {@code imageRect}. */
+        public CanvasRect boundsFor(CanvasRect imageRect, Image maskImage) {
+            return CanvasRect.fromPositionAndSize(
+                    imageRect.left() + offsetX, imageRect.top() + offsetY,
+                    maskImage.width, maskImage.height);
+        }
+    }
 
     public boolean isAt(int x, int y) {
         return state.rect.contains(x, y);
@@ -380,10 +388,14 @@ public record ImageVariable(
             if (!(maskVar instanceof ImageVariable mask) || mask.state.image == null) {
                 return MethodResult.noReturn();
             }
-            img.state.alphaMask = new AlphaMaskBinding(
-                    mask,
-                    CanvasRect.fromPositionAndSize(
-                            posX, posY, mask.state.image.width, mask.state.image.height));
+            // BlooMoo copies the mask's alpha into the image's own alpha channel at (posX, posY)
+            // in image pixels, so the point is relative to the image and the light moves with it.
+            Image own = img.state.image;
+            if (own != null && (posX >= own.width || posY >= own.height)) {
+                img.state.alphaMask = null;
+            } else {
+                img.state.alphaMask = new AlphaMaskBinding(mask, posX, posY);
+            }
             return MethodResult.noReturn();
         })),
 
