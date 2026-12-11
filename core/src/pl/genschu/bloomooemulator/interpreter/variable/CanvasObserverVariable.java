@@ -212,6 +212,7 @@ public record CanvasObserverVariable(
             if (ctx.getGame().getCurrentBackgroundImage() != null) {
                 ctx.getGame().moveBackground(dx, dy);
             }
+            invalidateImages(ctx);
             return MethodResult.noReturn();
         })),
 
@@ -244,8 +245,8 @@ public record CanvasObserverVariable(
         })),
 
         Map.entry("REFRESH", MethodSpec.of((self, args, ctx) -> {
-            // technically in original it sets all canvas as dirty for redraw, but as I do that in every frame
-            // just simply invalidate all IMAGE variables
+            // The original marks the whole canvas dirty; we redraw every frame anyway, so only
+            // the IMAGE invalidation (opacity) matters.
             invalidateImages(ctx);
             return MethodResult.noReturn();
         })),
@@ -342,12 +343,14 @@ public record CanvasObserverVariable(
             Variable var = ctx.getVariable(imageName);
             if (var instanceof ImageVariable img) {
                 ctx.getGame().setCurrentBackgroundImage(img);
+                invalidateImages(ctx);
                 return MethodResult.noReturn();
             }
             // Create a new ImageVariable for the background and load it
             ImageVariable bgImage = new ImageVariable(imageName + "_BKG", imageName);
             bgImage.load(ctx.getGame());
             ctx.getGame().setCurrentBackgroundImage(bgImage);
+            invalidateImages(ctx);
             return MethodResult.noReturn();
         })),
 
@@ -357,6 +360,7 @@ public record CanvasObserverVariable(
             if (ctx.getGame().getCurrentBackgroundImage() != null) {
                 ctx.getGame().setBackgroundPosition(x, y);
             }
+            invalidateImages(ctx);
             return MethodResult.noReturn();
         }))
     );

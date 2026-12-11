@@ -41,6 +41,7 @@ public record ImageVariable(
         public int anchorY = 0;
         public float opacity = 1f;
         public float pendingOpacity = 1f;
+        public boolean redrawPending = false;
         public CanvasRect rect = new CanvasRect(0, 0, 0, 0);
         public CanvasRect clippingRect = null;
         public int priority = 0;
@@ -63,6 +64,7 @@ public record ImageVariable(
             copy.anchorY = this.anchorY;
             copy.opacity = this.opacity;
             copy.pendingOpacity = this.pendingOpacity;
+            copy.redrawPending = this.redrawPending;
             copy.rect = this.rect;
             copy.clippingRect = this.clippingRect;
             copy.priority = this.priority;
@@ -237,6 +239,7 @@ public record ImageVariable(
         state.posX += dx;
         state.posY += dy;
         state.updateRect();
+        invalidate();
         if (game != null) game.markCollisionDirty(this);
     }
 
@@ -273,8 +276,24 @@ public record ImageVariable(
         state.pendingOpacity = Math.clamp(opacity, 0, 255) / 255.0f;
     }
 
+    /**
+     * Marks the image's area for redraw. SETOPACITY only stores the value: the screen shows it
+     * once the area is redrawn. Besides INVALIDATE that happens on SETPOSITION, MOVE, SHOW and
+     * HIDE, and when the whole canvas is redrawn (CANVASOBSERVER SETBKGPOS, REFRESH, ...).
+     * The redraw itself comes with the next frame, so a SETOPACITY issued later in the same frame is
+     * still picked up by {@link #commitPendingRedraw()}.
+     */
     public void invalidate() {
         state.opacity = state.pendingOpacity;
+        state.redrawPending = true;
+    }
+
+    /** Called by the renderer when it draws the image: applies what an earlier invalidation exposed. */
+    public void commitPendingRedraw() {
+        if (state.redrawPending) {
+            state.opacity = state.pendingOpacity;
+            state.redrawPending = false;
+        }
     }
 
     // ========================================
@@ -350,7 +369,9 @@ public record ImageVariable(
         })),
 
         Map.entry("HIDE", MethodSpec.of((self, args, ctx) -> {
-            ((ImageVariable) self).state.visible = false;
+            ImageVariable img = (ImageVariable) self;
+            img.state.visible = false;
+            img.invalidate();
             return MethodResult.noReturn();
         })),
 
@@ -464,6 +485,7 @@ public record ImageVariable(
             img.state.posX = ArgumentHelper.getInt(args.get(0)) - img.state.anchorX;
             img.state.posY = ArgumentHelper.getInt(args.get(1)) - img.state.anchorY;
             img.state.updateRect();
+            img.invalidate();
             if (ctx != null && ctx.getGame() != null) {
                 ctx.getGame().markCollisionDirty(img);
             }
@@ -534,7 +556,9 @@ public record ImageVariable(
         })),
 
         Map.entry("SHOW", MethodSpec.of((self, args, ctx) -> {
-            ((ImageVariable) self).state.visible = true;
+            ImageVariable img = (ImageVariable) self;
+            img.state.visible = true;
+            img.invalidate();
             return MethodResult.noReturn();
         }))
     );

@@ -291,6 +291,7 @@ public class RenderManager implements Disposable {
     private void renderDrawList(List<Variable> drawList, GameContext context) {
         for (Variable variable : drawList) {
             if (variable instanceof ImageVariable img) {
+                img.commitPendingRedraw();
                 recordImageWorkload(img);
                 renderImage(img);
             } else if (variable instanceof AnimoVariable animo) {
