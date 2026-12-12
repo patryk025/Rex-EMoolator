@@ -1,6 +1,6 @@
 # Budowanie i rozwój
 
-Projekt budowany jest Gradle'em. Wrapper jest w repozytorium, więc wystarczy JDK 21 lub nowszy; na Windowsie zamiast `./gradlew` używa się `gradlew.bat`.
+Projekt budowany jest Gradle'em. Wrapper jest w repozytorium, więc wystarczy JDK 21 lub nowszy; na Windowsie zamiast `./gradlew` używa się `gradlew.bat`. Kod jest kompilowany i testowany na JDK 21; jeśli go nie ma, Gradle pobierze go przy pierwszym budowaniu.
 
 ## Moduły
 
@@ -35,7 +35,7 @@ Bez zmiennej `RELEASE_VERSION` wersja to `0.1-SNAPSHOT`, więc lokalny JAR uruch
 java -jar desktop/build/libs/Rex_EMoolator-desktop-0.1-SNAPSHOT.jar
 ```
 
-Zadanie `desktop:jpackage` korzysta z narzędzia `jpackage` z bieżącego JDK albo z `JPACKAGE_JAVA_HOME`. Na Linuksie wymaga pakietu `fakeroot`, a na Windowsie narzędzi WiX.
+Zadanie `desktop:jpackage` bierze `jpackage` z JDK 27, pierwszego wydania, które na macOS przyjmuje wersję zaczynającą się od zera, a instalator dostaje runtime z tego samego JDK. Tak jak JDK 21, Gradle pobiera go sam, jeśli nie jest zainstalowany. Na Linuksie zadanie wymaga pakietu `fakeroot`, a na Windowsie narzędzi WiX.
 
 ## Android
 

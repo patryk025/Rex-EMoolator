@@ -299,6 +299,14 @@ project(":desktop") {
     apply plugin: "distribution"
     apply plugin: "com.gradleup.shadow"
 
+    // Compiled with JDK 21 like :core. Without this the JDK running Gradle set the class
+    // version, so a JAR built on a newer JDK did not start on Java 21.
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
     dependencies {
         implementation project(":core")
         api "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
@@ -379,6 +387,14 @@ project(":desktop") {
 
     // --- Native installers (jpackage) ---
     // Builds installer for current OS: Windows -> .exe, macOS -> .dmg, Linux -> .deb.
+    //
+    // jpackage comes from JDK 27, separately from the JDK 21 that compiles the code: 27 is the
+    // first release that accepts a version starting with 0 on macOS (JDK-8380634), older ones
+    // rejected it as CFBundleVersion. The installer bundles a runtime made from this same JDK.
+    def jpackageLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(27)
+    }
+
     tasks.register('jpackage', Exec) {
         group = 'distribution'
         description = 'Builds a native installer for the current OS using jpackage.'
@@ -400,10 +416,6 @@ project(":desktop") {
                 .environmentVariable('PACKAGE_VERSION')
                 .orElse(releaseVersionProvider)
 
-        def jpackageJavaHomeProvider = providers
-                .environmentVariable('JPACKAGE_JAVA_HOME')
-                .orElse(providers.systemProperty('java.home'))
-
         doFirst {
             def rawVersion = packageVersionProvider.get().trim()
             def appVersion = normalizeJpackageVersion(rawVersion)
@@ -415,7 +427,7 @@ project(":desktop") {
             destinationDirectory.deleteDir()
             destinationDirectory.mkdirs()
 
-            def jpackageJavaHome = file(jpackageJavaHomeProvider.get())
+            def jpackageJavaHome = jpackageLauncher.get().metadata.installationPath.asFile
             def jpackageExecutable = new File(
                     jpackageJavaHome,
                     os.windows ? 'bin/jpackage.exe' : 'bin/jpackage'
@@ -581,9 +593,12 @@ def coreProductionDependencies = {
 project(":core") {
     apply plugin: "java-library"
 
+    // A toolchain rather than source/targetCompatibility: javac and the tests run on a real
+    // JDK 21, so an API added after 21 fails the build instead of the user's runtime.
     java {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
     }
 
     dependencies coreProductionDependencies

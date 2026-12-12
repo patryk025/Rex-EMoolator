@@ -39,6 +39,7 @@ jobs:
     outputs:
       version_name: ${{ steps.version.outputs.version_name }}
       version_number: ${{ steps.version.outputs.version_number }}
+      package_version: ${{ steps.version.outputs.package_version }}
       release_code: ${{ steps.version.outputs.release_code }}
       changelog: ${{ steps.changelog.outputs.changelog }}
       draft: ${{ steps.flags.outputs.draft }}
@@ -64,15 +65,19 @@ jobs:
             COMMIT_HASH="$(git rev-parse --short HEAD)"
             DATE="$(date -u +%Y-%m-%d)"
             VERSION_NAME="v${DATE}_${COMMIT_HASH}"
+            # Not numeric, and the installers need a number (an MSI also caps major/minor at 255).
+            PACKAGE_VERSION="0.0.${GITHUB_RUN_NUMBER}"
           fi
 
           VERSION_NUMBER="${VERSION_NAME#v}"
+          PACKAGE_VERSION="${PACKAGE_VERSION:-$VERSION_NUMBER}"
 
           # run_number as release code, no more API calls to GitHub to get the latest release number, which is rate limited
           RELEASE_CODE="${GITHUB_RUN_NUMBER}"
 
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "version_number=${VERSION_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "package_version=${PACKAGE_VERSION}" >> "$GITHUB_OUTPUT"
           echo "release_code=${RELEASE_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Resolve release flags
@@ -150,17 +155,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      # jpackage runs from JDK 27 (the first that accepts a 0.x version on macOS); Gradle and
+      # javac stay on JDK 21. 27 is set up first so that 21 ends up as JAVA_HOME.
+      - name: Set up JDK 27 for jpackage
+        id: jdk27
+        uses: actions/setup-java@v5
+        with:
+          java-version: "27"
+          distribution: temurin
+
       - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           java-version: "21"
           distribution: temurin
           cache: gradle
-
-      - name: Save JDK 21 location
-        shell: bash
-        run: |
-          echo "JAVA_21_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
@@ -172,44 +181,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes fakeroot
 
-      - name: Build desktop application with JDK 21
-        shell: bash
-        run: |
-          ./gradlew \
-            :desktop:shadowJar \
-            :desktop:prepareJpackage \
-            --no-daemon
-        env:
-          JAVA_HOME: ${{ env.JAVA_21_HOME }}
-          RELEASE_VERSION: ${{ needs.prepare.outputs.version_name }}
-          RELEASE_VERSION_NUMBER: ${{ needs.prepare.outputs.version_number }}
-
-      - name: Set up JDK 24 for jpackage
-        uses: actions/setup-java@v5
-        with:
-          java-version: "24"
-          distribution: temurin
-
-      - name: Save JDK 24 location
-        shell: bash
-        run: |
-          echo "JAVA_24_HOME=${JAVA_HOME}" >> "$GITHUB_ENV"
-
-      - name: Create native desktop installer with JDK 24
+      # Pointing Gradle at JDK 27 lets it pick it as the jpackage toolchain without downloading.
+      - name: Create native desktop installer
         shell: bash
         run: |
           ./gradlew \
             :desktop:jpackage \
             --no-daemon \
-            -PjpackageJavaHome="${JAVA_24_HOME}" \
-            -PapplicationRuntimeJavaHome="${JAVA_21_HOME}"
+            "-Porg.gradle.java.installations.paths=${JPACKAGE_JDK}"
         env:
-          JAVA_HOME: ${{ env.JAVA_21_HOME }}
-          JPACKAGE_JAVA_HOME: ${{ env.JAVA_24_HOME }}
+          JPACKAGE_JDK: ${{ steps.jdk27.outputs.path }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version_name }}
-          PACKAGE_VERSION: ${{ runner.os == 'macOS' && format('1.0.{0}', github.run_number) || needs.prepare.outputs.version_number }}
-          RELEASE_VERSION_NUMBER: ${{ needs.prepare.outputs.version_number }}
-          APPLICATION_RUNTIME_JAVA_HOME: ${{ env.JAVA_21_HOME }}
+          PACKAGE_VERSION: ${{ needs.prepare.outputs.package_version }}
 
       - name: Normalize macOS package filename
         if: runner.os == 'macOS'
@@ -268,7 +251,6 @@ jobs:
             --no-daemon
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version_name }}
-          RELEASE_VERSION_NUMBER: ${{ needs.prepare.outputs.version_number }}
 
       - name: Upload JVM artifacts
         uses: actions/upload-artifact@v6
@@ -314,7 +296,6 @@ jobs:
           ./gradlew :android:assembleDebug --no-daemon
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version_name }}
-          RELEASE_VERSION_NUMBER: ${{ needs.prepare.outputs.version_number }}
           RELEASE_CODE: ${{ needs.prepare.outputs.release_code }}
 
       - name: Upload Android artifact

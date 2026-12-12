@@ -1,6 +1,6 @@
 # Building and development
 
-The project builds with Gradle. The wrapper is in the repository, so JDK 21 or newer is all you need; on Windows, use `gradlew.bat` instead of `./gradlew`.
+The project builds with Gradle. The wrapper is in the repository, so JDK 21 or newer is all you need; on Windows, use `gradlew.bat` instead of `./gradlew`. The code is compiled and tested with JDK 21; if it isn't installed, Gradle downloads it on the first build.
 
 ## Modules
 
@@ -35,7 +35,7 @@ Without the `RELEASE_VERSION` variable the version is `0.1-SNAPSHOT`, so a local
 java -jar desktop/build/libs/Rex_EMoolator-desktop-0.1-SNAPSHOT.jar
 ```
 
-The `desktop:jpackage` task uses the `jpackage` tool from the current JDK or from `JPACKAGE_JAVA_HOME`. On Linux it needs the `fakeroot` package, and on Windows the WiX tools.
+The `desktop:jpackage` task takes `jpackage` from JDK 27, the first release that accepts a version starting with 0 on macOS, and the installer bundles a runtime from that same JDK. Like JDK 21, Gradle downloads it if it isn't installed. On Linux the task needs the `fakeroot` package, and on Windows the WiX tools.
 
 ## Android
 
