@@ -1,0 +1,38 @@
+# AddForce, SetForce, AddForceAt and SetVelocity without gravity or contact.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 0 20 20 20
+SetPosition 100 0 0 0
+Start
+AddForce 100 100 200 300
+BODY 100
+AddForce 100 100 200 300
+BODY 100
+@trace 2 16 100
+ZeroAll 100
+SetForce 100 100 200 300
+BODY 100
+SetForce 100 10 20 30
+BODY 100
+@trace 2 16 100
+ZeroAll 100
+SetVelocity 100 10 20 30 1
+BODY 100
+SetVelocity 100 1 2 3 0
+BODY 100
+SetVelocity 100 0 0 5 0
+BODY 100
+ZeroAll 100
+# a force at a point given in world coordinates
+SetPosition 100 0 0 0
+AddForceAt 100 0 1000 0 10 0 0
+BODY 100
+@trace 3 16 100
+GetRotationX 100
+GetRotationY 100
+GetRotationZ 100
+GetAngle 100
+GetMoveVector 100
+GetMoveDistance 100
+GetSpeed 100

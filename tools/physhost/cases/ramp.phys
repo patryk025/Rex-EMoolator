@@ -1,0 +1,17 @@
+# Boxes on a 30 degree slope (tan = 0.577): mu 1 should hold, mu 0.2 should
+# slide, and a sphere rolls. The boxes are turned to lie flat on the slope.
+@box 1 0 0 0 1000 20 600 -30
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 2 1 1 0 0 100000 1 0 20 20 20
+AddBody 101 2 0.2 0.2 0 0 100000 1 0 20 20 20
+AddBody 102 2 1 1 0 0 100000 1 2 10 10 10
+# 20 units above the middle of the slope surface, along its normal (0.5, 0.866)
+SetPosition 100 10 17.32 -150
+SetPosition 101 10 17.32 0
+SetPosition 102 10 17.32 150
+Rotate 100 0 30
+Rotate 101 0 30
+Start
+BODIES
+@trace 60 16 100 101 102

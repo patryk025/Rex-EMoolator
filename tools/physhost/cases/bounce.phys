@@ -1,0 +1,8 @@
+# A sphere with bounce 0.8 dropped on the floor: three or four rebounds.
+@box 1 0 -10 0 400 20 400
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 1 0.5 0.5 0.8 1 100000 1 2 10 10 10
+SetPosition 100 0 50 0
+Start
+@trace 110 16 100

@@ -1,0 +1,22 @@
+# Join2 makes a hinge-2 (the wheels of the car scenes). Its parameters are laid
+# out like Join's: only the last three become an axis, the second axis is fixed.
+# JointSteer and JointSpeed drive it.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 5 0.5 0.5 0 0 100000 1 0 40 10 20
+AddBody 101 1 0.5 0.5 0 0 100000 1 2 8 8 8
+SetPosition 100 0 0 0
+SetPosition 101 30 0 0
+Join2 101 100 30 0 0 4 5 6 0 0 1
+Start
+JOINTS
+@trace 5 16 100 101
+JointSpeed 101 10
+JOINTS
+@trace 10 16 100 101
+JointSteer 101 0.3
+JOINTS
+@trace 10 16 100 101
+Break 101
+JOINTS

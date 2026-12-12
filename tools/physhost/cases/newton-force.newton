@@ -1,0 +1,17 @@
+# The force-and-torque callback: a constant force, a torque, and what the
+# PLANE2D joint does with a push out of the plane. Body b has no such joint.
+@inertia
+GRAVITY 0 0 0
+@body box a 2 0 0 0 1 1
+@body box b 2 0 5 0 1 1
+NewtonDestroyJoint w b.plane
+FORCE a 4 0 6
+TORQUE a 1 0 0.5
+FORCE b 4 0 6
+TORQUE b 1 0 0.5
+@step 30 a b
+FORCE a 0 0 0
+TORQUE a 0 0 0
+FORCE b 0 0 0
+TORQUE b 0 0 0
+@step 30 a b

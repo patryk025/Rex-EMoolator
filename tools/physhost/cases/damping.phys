@@ -1,0 +1,33 @@
+# No gravity, no contact: a moving body slows down on its own, and a spinning
+# one too. Fast, slow and very slow, to show how the loss depends on the speed.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 0 20 20 20
+AddBody 101 2 0.5 0.5 0 0 100000 1 0 20 20 20
+AddBody 102 2 0.5 0.5 0 0 100000 1 0 20 20 20
+AddBody 103 20 0.5 0.5 0 0 100000 1 0 20 20 20
+AddBody 104 2 0.5 0.5 0 0 100000 1 0 20 20 20
+SetPosition 100 0 0 0
+SetPosition 101 0 100 0
+SetPosition 102 0 200 0
+SetPosition 103 0 300 0
+SetPosition 104 0 400 0
+# 103 is ten times heavier; 104 has its own dispersion
+SetDispersion 104 5
+Start
+SetVelocity 100 100 0 0 1
+SetVelocity 101 1 0 0 1
+SetVelocity 102 0.05 0 0 1
+SetVelocity 103 1 0 0 1
+SetVelocity 104 1 2 2 1
+@repeat 40
+FRAME 16
+BODIES
+@end
+# spin: a force off the centre of mass
+AddForceAt 100 0 5000 0 10 0 0
+@repeat 20
+FRAME 16
+BODY 100
+@end

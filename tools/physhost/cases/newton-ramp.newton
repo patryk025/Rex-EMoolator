@@ -1,0 +1,11 @@
+# Boxes set down on slopes of 20, 40 and 50 degrees. With static friction 1.0
+# the limit is 45 degrees.
+@inertia
+@body box ramp20 0 -20 0 -20 10 1
+@body box ramp40 0 0 0 -40 10 1
+@body box ramp50 0 20 0 -50 10 1
+# centres one unit above the slope centres, along the slope normal
+@body box a 2 -19.657980 0.939693 -20 1 1
+@body box b 2 0.642788 0.766044 -40 1 1
+@body box c 2 20.766044 0.642788 -50 1 1
+@step 90 a b c

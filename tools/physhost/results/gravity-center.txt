@@ -1,0 +1,90 @@
+READY sekai 417f9ff0 00045000 layout
+> Create world.sek
+RES 00000000
+> SetGravity 0 0 0
+RES 00000000
+> AddBody 100 10 0.5 0.5 0 0 100000 1 2 10 10 10
+RES 00000000
+> AddBody 101 1 0.5 0.5 0 0 100000 1 2 5 5 5
+RES 00000000
+> AddBody 102 1 0.5 0.5 0 0 100000 1 2 5 5 5
+RES 00000000
+> SetPosition 100 0 0 0
+RES 00000000
+> SetPosition 101 100 0 0
+RES 00000000
+> SetPosition 102 0 200 0
+RES 00000000
+> SetGravityCenter 100 1
+RES 00000000
+> SetG 100 1000000
+RES 00000000
+> Start
+RES 00000000
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 99.743999975681305 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -15.991999626159668 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.93599999392032 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -3.9920001029968262 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 99.230812195065795 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -32.066234588623047 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.80808700659256 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -7.9865612983703613 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 98.457768236331631 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -48.307247161865234 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.61617901365781 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.986248970031738 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> AddGravityEx 102 100 1
+RES 00000000
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 97.420769501193732 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -64.804412841796875 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.42439902102825 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.978248596191406 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 96.114164102102848 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -81.654830932617188 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.23274703438619 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.970248222351074 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 94.530568437551807 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -98.966720581054688 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 199.04122305373167 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.962247848510742 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> SetG 100 -1000000
+RES 00000000
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 93.233581579008472 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -81.053672790527344 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 198.84982707906468 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.95424747467041 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 92.231229499489189 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -62.639003753662109 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 198.65855911038523 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.946247100830078 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3
+> FRAME 16
+OK 0.0160000008
+> BODIES
+BODY 100 mass 10 inertia 400 0 0 0 400 0 0 0 400 pos 0 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 101 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 91.529948201665533 0 0 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel -43.822078704833984 0 0 avel 0 0 0 force 0 0 0 torque 0 0 0
+BODY 102 mass 1 inertia 10 0 0 0 10 0 0 0 10 pos 0 0 198.46741914769328 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -11.938246726989746 avel 0 0 0 force 0 0 0 torque 0 0 0
+END 3

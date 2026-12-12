@@ -1,0 +1,9 @@
+# A box resting on the floor is given 5 m/s along it. Every pair of groups has
+# friction 1.0 static, 0.5 kinetic.
+@inertia
+@body box floor 0 0 -0.5 0 60 1
+@body box box 2 -10 0.5 0 1 1
+@step 30 box
+NewtonWorldUnfreezeBody w box
+NewtonBodySetVelocity box 5 0 0
+@step 90 box

@@ -1,0 +1,7 @@
+# Three boxes stacked on the floor: do they stay, and when do they fall asleep.
+@inertia
+@body box floor 0 0 -0.5 0 20 1
+@body box a 2 0 0.5 0 1 1
+@body box b 2 0 1.5 0 1 1
+@body box c 2 0 2.5 0 1 1
+@step 120 a b c

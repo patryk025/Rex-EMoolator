@@ -1,0 +1,20 @@
+# Three boxes in a row, hinged to each other and the first one to the world:
+# a chain falling from the horizontal. Then the middle hinge is broken.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 1 0.5 0.5 0 0 100000 1 0 30 10 10
+AddBody 101 1 0.5 0.5 0 0 100000 1 0 30 10 10
+AddBody 102 1 0.5 0.5 0 0 100000 1 0 30 10 10
+SetPosition 100 20 0 0
+SetPosition 101 60 0 0
+SetPosition 102 100 0 0
+Join 100 0 0 0 0 0 -3.1415925 3.1415925 0 1 0
+Join 101 100 40 0 0 0 -3.1415925 3.1415925 0 1 0
+Join 102 101 80 0 0 0 -3.1415925 3.1415925 0 1 0
+Start
+JOINTS
+@trace 50 16 100 101 102
+Break 101
+JOINTS
+@trace 20 16 100 101 102

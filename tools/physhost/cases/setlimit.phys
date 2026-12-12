@@ -1,0 +1,15 @@
+# SetLimit: a body flying out of its box of allowed positions.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 2 10 10 10
+SetPosition 100 0 0 0
+SetLimit 100 -20 -30 -40 20 30 40
+Start
+SetVelocity 100 300 0 0 1
+@trace 12 16 100
+SetVelocity 100 0 -300 0 1
+@trace 12 16 100
+SetVelocity 100 0 0 300 1
+@trace 12 16 100
+OBJECTS

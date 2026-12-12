@@ -1,0 +1,14 @@
+# A sphere falls on a flat floor and comes to rest. No bounce.
+# Floor top at y = 0 (Sekai Y is up here: gravity is 0 -300 0).
+@box 1 0 -10 0 400 20 400
+Create world.sek
+SetGravity 0 -300 0
+# id mass mu mu2 bounce bounceVel maxVel bodyType geomType dim1 dim2 dim3
+AddBody 100 1 0.5 0.5 0 0 100000 1 2 10 10 10
+SetPosition 100 0 50 0
+Start
+WORLD
+OBJECTS
+@trace 45 16 100
+GetPosition 100
+GetSpeed 100

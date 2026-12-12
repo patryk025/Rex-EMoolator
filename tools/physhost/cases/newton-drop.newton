@@ -1,0 +1,10 @@
+# A 1 m box falls 2 m on a static floor and comes to rest (static against the
+# default group: elasticity 0.4). Units are Newton's: metres, kilograms.
+@inertia
+@body box floor 0 0 -0.5 0 20 1
+@body box box 2 0 2.5 0 1 1
+NewtonBodyGetLinearDamping box
+NewtonBodyGetAngularDamping box
+NewtonBodyGetAutoFreeze box
+NewtonBodyGetFreezeTreshold box
+@step 130 box

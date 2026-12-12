@@ -1,0 +1,11 @@
+# Two dynamic boxes meet head on without gravity (default group against itself:
+# elasticity 0.2). The second is three times heavier.
+@inertia
+GRAVITY 0 0 0
+@body box a 1 -3 0 0 1 1
+@body box b 3 3 0.2 0 1 1
+NewtonBodySetLinearDamping a 0
+NewtonBodySetLinearDamping b 0
+NewtonBodySetVelocity a 4 0 0
+NewtonBodySetVelocity b -2 0 0
+@step 80 a b

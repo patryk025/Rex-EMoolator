@@ -1,0 +1,15 @@
+# NewtonConstraintCreateBall, the joint behind CREATEJOINTBALL: a box hung from
+# the world one metre from its centre and let go from the horizontal, then a
+# second box hung from the first.
+@inertia
+@body box a 2 1 0 0 1 0.2
+pivot = NewtonConstraintCreateBall w 0 0 0 a null
+@body box b 1 3 0 0 1 0.2
+link = NewtonConstraintCreateBall w 2 0 0 b a
+@repeat 120
+UPDATE w 0.016666668
+BODY a
+BODY b
+NewtonBallGetJointAngle pivot
+NewtonBallGetJointForce pivot
+@end

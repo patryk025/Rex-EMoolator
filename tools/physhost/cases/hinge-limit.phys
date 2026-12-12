@@ -1,0 +1,11 @@
+# The pendulum of hinge-pendulum with stops at -0.5 and 0.5 radians (28.6
+# degrees): it falls to the stop and settles there.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 0 20 20 20
+SetPosition 100 50 0 0
+Join 100 0 0 0 0 0 -0.5 0.5 0 1 0
+Start
+JOINTS
+@trace 80 16 100

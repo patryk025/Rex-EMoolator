@@ -1,0 +1,17 @@
+# TICK: how Inertia.dll turns frame time into steps of 1/60 s.
+@inertia
+@body box box 2 0 0 0 1 1
+TICK w 0.016
+BODY box
+TICK w 0.016
+BODY box
+TICK w 0.016
+BODY box
+TICK w 0.1
+BODY box
+TICK w 0.005
+BODY box
+TICK w 0.005
+BODY box
+TICK w 0.02
+BODY box

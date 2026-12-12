@@ -1,0 +1,15 @@
+# No gravity, no contact: what the default damping (0.1 linear, 0.1 angular)
+# takes from a moving and spinning body, then with the damping set to zero.
+@inertia
+GRAVITY 0 0 0
+@body box a 2 0 0 0 1 1
+@body box b 2 0 5 0 1 1
+NewtonBodySetLinearDamping b 0
+NewtonBodySetAngularDamping b 0 0 0
+NewtonBodyGetLinearDamping b
+NewtonBodyGetAngularDamping b
+NewtonBodySetVelocity a 3 0 0
+NewtonBodySetOmega a 0 0 2
+NewtonBodySetVelocity b 3 0 0
+NewtonBodySetOmega b 0 0 2
+@step 60 a b

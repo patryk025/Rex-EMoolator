@@ -1,0 +1,24 @@
+# What step the world really takes for a given frame time. MoveObjects reports
+# the step it used; the fall of the body shows what the world did with it.
+@box 1 0 -5000 0 100 20 100
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 1 0.5 0.5 0 0 100000 1 2 10 10 10
+SetPosition 100 0 0 0
+# before Start nothing moves
+FRAME 16
+BODY 100
+Start
+@trace 5 16 100
+# one long frame among short ones
+@trace 1 100 100
+@trace 3 16 100
+# steady long frames: above the 30 ms cap
+@trace 6 50 100
+# very short frames
+@trace 6 2 100
+# and back
+@trace 4 16 100
+Stop
+FRAME 16
+BODY 100

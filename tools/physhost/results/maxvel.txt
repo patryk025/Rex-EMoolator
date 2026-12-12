@@ -1,0 +1,267 @@
+READY sekai 417f9ff0 00045000 layout
+> Create world.sek
+RES 00000000
+> SetGravity 0 -300 0
+RES 00000000
+> AddBody 100 1 0.5 0.5 0 0 50 1 2 10 10 10
+RES 00000000
+> AddBody 101 1 0.5 0.5 0 0 100000 1 2 10 10 10
+RES 00000000
+> SetPosition 100 0 0 0
+RES 00000000
+> SetPosition 101 100 0 0
+RES 00000000
+> Start
+RES 00000000
+> GetMaxVelocity 100
+RES 80004005 0
+> GetMaxVelocity 101
+RES 80004005 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -0.076800007295608694 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -4.7920002937316895 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -0.076800007295608694 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -4.7920002937316895 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -0.23027202293264926 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -9.5840005874633789 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -0.23027202293264926 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -9.5840005874633789 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -0.46041604691112165 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -14.37600040435791 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -0.46041604691112165 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -14.37600040435791 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -0.76723207160163098 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -19.168001174926758 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -0.76723207160163098 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -19.168001174926758 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -1.1507201122629671 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -23.960002899169922 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -1.1507201122629671 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -23.960002899169922 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -1.6108801841539198 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -28.752004623413086 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -1.6108801841539198 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -28.752004623413086 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -2.1477122872744889 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -33.54400634765625 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -2.1477122872744889 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -33.54400634765625 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -2.7612164216246744 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -38.336006164550781 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -2.7612164216246744 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -38.336006164550781 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -3.4513925566868968 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -43.128005981445313 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -3.4513925566868968 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -43.128005981445313 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -4.2182406924611566 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -47.920005798339844 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -4.2182406924611566 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -47.920005798339844 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -5.0617608289474534 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -5.0617608289474534 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -52.712005615234375 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -5.9385608742410234 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -5.9819529661457871 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -57.504005432128906 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -6.8153609195345934 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -6.9788171040561577 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -62.296005249023438 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -7.6921609648281635 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -8.0523532426785653 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -67.088005065917969 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -8.5689610101217326 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -9.202561382013009 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -71.8800048828125 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -9.4457610554153018 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -10.42944152205949 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -76.672004699707031 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -10.322561100708871 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -11.732993662818007 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -81.464004516601563 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -11.19936114600244 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -13.113217804288562 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -86.256004333496094 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -12.076161191296009 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -14.570113946471153 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -91.048004150390625 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -12.952961236589578 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -16.103682089365783 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -95.840003967285156 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> SetMaxSpeed 101 30
+RES 00000000
+> GetMaxVelocity 101
+RES 80004005 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -13.829761281883147 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -17.71392223297245 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -14.706561327176717 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -18.270722263066837 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -15.583361372470286 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -18.827522293161223 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -16.460161417763857 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -19.38432232325561 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -17.336961463057428 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -19.941122353349996 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -18.213761508350998 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -20.497922383444383 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -19.090561553644569 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -21.054722413538769 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -19.96736159893814 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -21.611522443633156 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -20.844161644231711 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -22.168322473727542 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> FRAME 16
+OK 0.0160000008
+> BODY 100
+BODY 100 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 0 0 -21.720961689525282 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -50 avel 0 0 0 force 0 0 0 torque 0 0 0
+> BODY 101
+BODY 101 mass 1 inertia 40 0 0 0 40 0 0 0 40 pos 100 0 -22.725122503821929 quat 1 0 0 0 rot 1 0 0 0 1 0 0 0 1 lvel 0 0 -30 avel 0 0 0 force 0 0 0 torque 0 0 0
+> CONTACTS
+END 0
+> GetSpeed 100
+RES 00000000 50
+> GetSpeed 101
+RES 00000000 30

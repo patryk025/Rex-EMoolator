@@ -1,0 +1,279 @@
+READY newton 4238ed26 00080000
+> w = NewtonCreate
+RES ok
+> NewtonSetSolverModel w 1
+RES
+> NewtonSetFrictionModel w 1
+RES
+> NewtonSetWorldSize w -1000 -1000 -1000 1000 1000 1000
+RES
+> GRAVITY 0 -9.81 0
+OK
+> m0 = NewtonMaterialGetDefaultGroupID w
+RES 0
+> m1 = NewtonMaterialCreateGroupID w
+RES 1
+> m2 = NewtonMaterialCreateGroupID w
+RES 2
+> m7 = NewtonMaterialCreateGroupID w
+RES 3
+> m6 = NewtonMaterialCreateGroupID w
+RES 4
+> m5 = NewtonMaterialCreateGroupID w
+RES 5
+> NewtonMaterialSetDefaultSoftness w m0 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m0 m0 0.2
+RES
+> NewtonMaterialSetDefaultCollidable w m0 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m0 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m0 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m2 m2 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m2 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m2 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m2 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m2 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m2 m0 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m2 m0 0
+RES
+> NewtonMaterialSetDefaultCollidable w m2 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m2 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m2 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m0 0.6
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m2 0.01
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m7 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m7 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m0 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m2 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m6 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m6 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m6 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m6 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m6 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m0 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m0 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m0 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m2 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m2 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m1 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m1 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m7 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m5 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m5 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m5 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m5 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m5 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m0 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m1 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m7 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m6 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m6 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m6 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m6 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m6 null null null
+RES
+> box.shape = NewtonCreateBox w 1 1 1 null
+RES ok
+> box = NewtonCreateBody w box.shape
+RES ok
+> NewtonReleaseCollision w box.shape
+RES
+> NewtonBodySetMaterialGroupID box m0
+RES
+> NewtonBodySetMassMatrix box 2 0.333333333 0.333333333 0.333333333
+RES
+> NewtonBodySetMatrix box 1 0 0 0 -0 1 0 0 0 0 1 0 0 0 0 1
+RES
+> NewtonBodySetTransformCallback box host
+RES
+> NewtonBodySetForceAndTorqueCallback box host
+RES
+> box.plane = PLANE2D box
+RES ok
+> TICK w 0.016
+OK 0
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0 0 1 vel 0 0 0 omega 0 0 0 force 0 0 0 torque 0 0 0 active 1
+> TICK w 0.016
+OK 1
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.00272500026 0 1 vel 0 -0.163500011 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> TICK w 0.016
+OK 1
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.00816930551 0 1 vel 0 -0.326658309 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> TICK w 0.1
+OK 6
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.0976231098 0 1 vel 0 -1.29847217 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> TICK w 0.005
+OK 1
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.121944085 0 1 vel 0 -1.45925832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> TICK w 0.005
+OK 0
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.121944085 0 1 vel 0 -1.45925832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> TICK w 0.02
+OK 1
+> BODY box
+BODY box mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.148939222 0 1 vel 0 -1.61970854 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1

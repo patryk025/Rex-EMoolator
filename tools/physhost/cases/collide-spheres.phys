@@ -1,0 +1,13 @@
+# Two dynamic spheres meet head on. Different mu and bounce on each, to show
+# which of the two values the contact takes.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 1 0.2 0.2 0.9 0.5 100000 1 2 10 10 10
+AddBody 101 3 0.7 0.7 0.1 2 100000 1 2 10 10 10
+SetPosition 100 -40 0 0
+SetPosition 101 40 2 0
+Start
+SetVelocity 100 150 0 0 1
+SetVelocity 101 -50 0 0 1
+@trace 30 16 100 101

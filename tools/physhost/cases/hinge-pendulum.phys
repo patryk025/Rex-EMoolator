@@ -1,0 +1,19 @@
+# A box hung from the world by a hinge and let go from the horizontal.
+# The hinge axis is not turned like positions are: the axis (0, 1, 0) given
+# here is ODE's Y, which is Sekai's Z, so the box swings in the X-Y plane.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 0 20 20 20
+SetPosition 100 50 0 0
+# Second id 0 is no object: the hinge is tied to the world.
+# Join is: first, second, anchor (3), a value kept by Sekai, low stop, high
+# stop, axis (3). The stops go to ODE as they are, so they are radians; it is
+# World.dll that turns the script's degrees into radians (and the anchor from
+# screen to world: x - 400, 300 - y). The scripts' usual -180, 180 arrive as
+# below and never stop anything.
+Join 100 0 0 0 0 0 -3.1415925 3.1415925 0 1 0
+Start
+JOINTS
+@trace 80 16 100
+JOINTS

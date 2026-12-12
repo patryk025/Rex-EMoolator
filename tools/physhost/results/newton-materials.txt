@@ -1,0 +1,1899 @@
+READY newton 4238ed26 00080000
+> w = NewtonCreate
+RES ok
+> NewtonSetSolverModel w 1
+RES
+> NewtonSetFrictionModel w 1
+RES
+> NewtonSetWorldSize w -1000 -1000 -1000 1000 1000 1000
+RES
+> GRAVITY 0 -9.81 0
+OK
+> m0 = NewtonMaterialGetDefaultGroupID w
+RES 0
+> m1 = NewtonMaterialCreateGroupID w
+RES 1
+> m2 = NewtonMaterialCreateGroupID w
+RES 2
+> m7 = NewtonMaterialCreateGroupID w
+RES 3
+> m6 = NewtonMaterialCreateGroupID w
+RES 4
+> m5 = NewtonMaterialCreateGroupID w
+RES 5
+> NewtonMaterialSetDefaultSoftness w m0 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m0 m0 0.2
+RES
+> NewtonMaterialSetDefaultCollidable w m0 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m0 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m0 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m2 m2 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m2 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m2 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m2 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m2 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m2 m0 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m2 m0 0
+RES
+> NewtonMaterialSetDefaultCollidable w m2 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m2 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m2 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m0 0.6
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m1 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m1 m2 0.01
+RES
+> NewtonMaterialSetDefaultCollidable w m1 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m1 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m1 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m7 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m7 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m0 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m2 0.001
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m7 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m7 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m7 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m7 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m7 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m6 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m6 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m6 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m6 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m6 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m0 0.4
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m0 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m0 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m2 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m2 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m1 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m1 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m1 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m6 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m6 m7 0.8
+RES
+> NewtonMaterialSetDefaultCollidable w m6 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m6 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m6 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m5 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m5 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m5 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m5 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m5 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m0 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m0 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m0 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m0 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m0 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m2 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m2 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m2 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m2 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m2 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m1 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m1 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m1 1
+RES
+> NewtonMaterialSetDefaultFriction w m5 m1 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m1 host host host
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m7 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m7 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m7 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m7 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m7 null null null
+RES
+> NewtonMaterialSetDefaultSoftness w m5 m6 0.05
+RES
+> NewtonMaterialSetDefaultElasticity w m5 m6 0
+RES
+> NewtonMaterialSetDefaultCollidable w m5 m6 0
+RES
+> NewtonMaterialSetDefaultFriction w m5 m6 1 0.5
+RES
+> NewtonMaterialSetCollisionCallback w m5 m6 null null null
+RES
+> floor.shape = NewtonCreateBox w 30 1 1 null
+RES ok
+> floor = NewtonCreateBody w floor.shape
+RES ok
+> NewtonReleaseCollision w floor.shape
+RES
+> NewtonBodySetMaterialGroupID floor m7
+RES
+> NewtonBodySetMassMatrix floor 0 0 0 0
+RES
+> NewtonBodySetMatrix floor 1 0 0 0 -0 1 0 0 0 0 1 0 0 -0.5 0 1
+RES
+> NewtonBodySetTransformCallback floor host
+RES
+> NewtonBodySetForceAndTorqueCallback floor host
+RES
+> a.shape = NewtonCreateBox w 1 1 1 null
+RES ok
+> a = NewtonCreateBody w a.shape
+RES ok
+> NewtonReleaseCollision w a.shape
+RES
+> NewtonBodySetMaterialGroupID a m0
+RES
+> NewtonBodySetMassMatrix a 2 0.333333333 0.333333333 0.333333333
+RES
+> NewtonBodySetMatrix a 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.5 0 1
+RES
+> NewtonBodySetTransformCallback a host
+RES
+> NewtonBodySetForceAndTorqueCallback a host
+RES
+> a.plane = PLANE2D a
+RES ok
+> b.shape = NewtonCreateBox w 1 1 1 null
+RES ok
+> b = NewtonCreateBody w b.shape
+RES ok
+> NewtonReleaseCollision w b.shape
+RES
+> NewtonBodySetMaterialGroupID b m0
+RES
+> NewtonBodySetMassMatrix b 2 0.333333333 0.333333333 0.333333333
+RES
+> NewtonBodySetMatrix b 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.5 0 1
+RES
+> NewtonBodySetTransformCallback b host
+RES
+> NewtonBodySetForceAndTorqueCallback b host
+RES
+> b.plane = PLANE2D b
+RES ok
+> c.shape = NewtonCreateBox w 1 1 1 null
+RES ok
+> c = NewtonCreateBody w c.shape
+RES ok
+> NewtonReleaseCollision w c.shape
+RES
+> NewtonBodySetMaterialGroupID c m0
+RES
+> NewtonBodySetMassMatrix c 2 0.333333333 0.333333333 0.333333333
+RES
+> NewtonBodySetMatrix c 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.5 0 1
+RES
+> NewtonBodySetTransformCallback c host
+RES
+> NewtonBodySetForceAndTorqueCallback c host
+RES
+> c.plane = PLANE2D c
+RES ok
+> NewtonBodySetMaterialGroupID b m1
+RES
+> NewtonBodySetMaterialGroupID c m2
+RES
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.49727511 0 1 vel 0 -0.163500011 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.49727511 0 1 vel 0 -0.163500011 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.49727511 0 1 vel 0 -0.163500011 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.49183083 0 1 vel 0 -0.326658309 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.49183083 0 1 vel 0 -0.326658309 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.49183083 0 1 vel 0 -0.326658309 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.48367286 0 1 vel 0 -0.489475608 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.48367286 0 1 vel 0 -0.489475608 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.48367286 0 1 vel 0 -0.489475608 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.47280693 0 1 vel 0 -0.651952624 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.47280693 0 1 vel 0 -0.651952624 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.47280693 0 1 vel 0 -0.651952624 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.45923877 0 1 vel 0 -0.814090073 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.45923877 0 1 vel 0 -0.814090073 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.45923877 0 1 vel 0 -0.814090073 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.44297385 0 1 vel 0 -0.975888669 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.44297385 0 1 vel 0 -0.975888669 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.44297385 0 1 vel 0 -0.975888669 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.42401814 0 1 vel 0 -1.13734913 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.42401814 0 1 vel 0 -1.13734913 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.42401814 0 1 vel 0 -1.13734913 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.40237689 0 1 vel 0 -1.29847217 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.40237689 0 1 vel 0 -1.29847217 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.40237689 0 1 vel 0 -1.29847217 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.37805581 0 1 vel 0 -1.45925832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.37805581 0 1 vel 0 -1.45925832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.37805581 0 1 vel 0 -1.45925832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.35106063 0 1 vel 0 -1.61970854 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.35106063 0 1 vel 0 -1.61970854 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.35106063 0 1 vel 0 -1.61970854 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.32139683 0 1 vel 0 -1.7798233 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.32139683 0 1 vel 0 -1.7798233 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.32139683 0 1 vel 0 -1.7798233 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.28907013 0 1 vel 0 -1.93960357 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.28907013 0 1 vel 0 -1.93960357 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.28907013 0 1 vel 0 -1.93960357 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.25408602 0 1 vel 0 -2.09904981 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.25408602 0 1 vel 0 -2.09904981 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.25408602 0 1 vel 0 -2.09904981 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.21644998 0 1 vel 0 -2.25816298 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.21644998 0 1 vel 0 -2.25816298 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.21644998 0 1 vel 0 -2.25816298 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.17616749 0 1 vel 0 -2.41694355 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.17616749 0 1 vel 0 -2.41694355 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.17616749 0 1 vel 0 -2.41694355 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.13324428 0 1 vel 0 -2.57539225 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.13324428 0 1 vel 0 -2.57539225 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.13324428 0 1 vel 0 -2.57539225 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.08768582 0 1 vel 0 -2.73350978 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.08768582 0 1 vel 0 -2.73350978 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.08768582 0 1 vel 0 -2.73350978 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 2.03949761 0 1 vel 0 -2.89129686 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 2.03949761 0 1 vel 0 -2.89129686 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 2.03949761 0 1 vel 0 -2.89129686 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.98868501 0 1 vel 0 -3.04875422 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.98868501 0 1 vel 0 -3.04875422 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.98868501 0 1 vel 0 -3.04875422 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.93525362 0 1 vel 0 -3.20588255 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.93525362 0 1 vel 0 -3.20588255 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.93525362 0 1 vel 0 -3.20588255 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.87920892 0 1 vel 0 -3.36268234 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.87920892 0 1 vel 0 -3.36268234 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.87920892 0 1 vel 0 -3.36268234 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.8205564 0 1 vel 0 -3.51915455 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.8205564 0 1 vel 0 -3.51915455 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.8205564 0 1 vel 0 -3.51915455 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.75930142 0 1 vel 0 -3.67529964 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.75930142 0 1 vel 0 -3.67529964 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.75930142 0 1 vel 0 -3.67529964 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.69544947 0 1 vel 0 -3.83111835 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.69544947 0 1 vel 0 -3.83111835 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.69544947 0 1 vel 0 -3.83111835 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.62900591 0 1 vel 0 -3.98661137 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.62900591 0 1 vel 0 -3.98661137 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.62900591 0 1 vel 0 -3.98661137 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.55997622 0 1 vel 0 -4.14177942 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.55997622 0 1 vel 0 -4.14177942 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.55997622 0 1 vel 0 -4.14177942 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.48836589 0 1 vel 0 -4.29662323 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.48836589 0 1 vel 0 -4.29662323 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.48836589 0 1 vel 0 -4.29662323 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.41418016 0 1 vel 0 -4.45114326 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.41418016 0 1 vel 0 -4.45114326 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.41418016 0 1 vel 0 -4.45114326 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.33742452 0 1 vel 0 -4.60534048 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.33742452 0 1 vel 0 -4.60534048 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.33742452 0 1 vel 0 -4.60534048 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.25810421 0 1 vel 0 -4.75921535 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.25810421 0 1 vel 0 -4.75921535 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.25810421 0 1 vel 0 -4.75921535 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.17622471 0 1 vel 0 -4.91276836 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.17622471 0 1 vel 0 -4.91276836 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.17622471 0 1 vel 0 -4.91276836 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.09179139 0 1 vel 0 -5.06600046 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.09179139 0 1 vel 0 -5.06600046 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.09179139 0 1 vel 0 -5.06600046 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 1.0048095 0 1 vel 0 -5.2189126 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.0048095 0 1 vel 0 -5.2189126 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 1.0048095 0 1 vel 0 -5.2189126 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.915284395 0 1 vel 0 -5.37150526 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.915284395 0 1 vel 0 -5.37150526 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.915284395 0 1 vel 0 -5.37150526 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.823221385 0 1 vel 0 -5.52377892 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.823221385 0 1 vel 0 -5.52377892 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.823221385 0 1 vel 0 -5.52377892 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.728625834 0 1 vel 0 -5.67573404 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.728625834 0 1 vel 0 -5.67573404 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.728625834 0 1 vel 0 -5.67573404 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.631502986 0 1 vel 0 -5.8273716 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.631502986 0 1 vel 0 -5.8273716 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.631502986 0 1 vel 0 -5.8273716 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.531858087 0 1 vel 0 -5.97869253 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.531858087 0 1 vel 0 -5.97869253 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.531858087 0 1 vel 0 -5.97869253 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.42969647 0 1 vel 0 -6.12969685 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.42969647 0 1 vel 0 -6.12969685 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.42969647 0 1 vel 0 -6.12969685 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.470850646 0 1 vel 0 2.46924973 0 omega 0 0 0 force 0 515.168152 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.51158917 0 1 vel 0 4.91355991 0 omega 0 0 0 force 0 661.826721 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430714399 0 1 vel 0 0.0610756874 0 omega 0 0 0 force 0 370.677704 0 torque 0 0 0 active 1
+> CONTACTS
+CON 40 floor a pos -4.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor a pos -5.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor a pos -5.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor a pos -4.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor b pos 0.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor b pos -0.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor b pos -0.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor b pos 0.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor c pos 5.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor c pos 4.5 -0.0351517498 0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor c pos 4.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+CON 40 floor c pos 5.5 -0.0351517498 -0.5 normal -0 0.99999994 -0 nspeed 6.12969637 tspeed -0 -0
+END 12
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.509193778 0 1 vel 0 2.30058908 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.590585709 0 1 vel 0 4.73979092 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430815041 0 1 vel 0 0.00603821874 0 omega 0 0 0 force 0 -3.29458904 0 torque 0 0 0 active 1
+> CONTACTS
+CON 41 floor a pos -4.5 -0.0145746768 0.5 normal -0 0.99999994 -0 nspeed -2.46924949 tspeed -0 -0
+CON 41 floor a pos -5.5 -0.0145746768 0.5 normal -0 0.99999994 -0 nspeed -2.46924949 tspeed -0 -0
+CON 41 floor a pos -5.5 -0.0145746768 -0.5 normal -0 0.99999994 -0 nspeed -2.46924949 tspeed -0 -0
+CON 41 floor a pos -4.5 -0.0145746768 -0.5 normal -0 0.99999994 -0 nspeed -2.46924949 tspeed -0 -0
+CON 41 floor c pos 5.5 -0.0346427858 0.5 normal -0 0.99999994 -0 nspeed -0.0610756837 tspeed -0 -0
+CON 41 floor c pos 4.5 -0.0346427858 0.5 normal -0 0.99999994 -0 nspeed -0.0610756837 tspeed -0 -0
+CON 41 floor c pos 4.5 -0.0346427858 -0.5 normal -0 0.99999994 -0 nspeed -0.0610756837 tspeed -0 -0
+CON 41 floor c pos 5.5 -0.0346427858 -0.5 normal -0 0.99999994 -0 nspeed -0.0610756837 tspeed -0 -0
+END 8
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.544731796 0 1 vel 0 2.13228083 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.666692138 0 1 vel 0 4.56638479 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 42 floor c pos 5.5 -0.0345924795 0.5 normal -0 0.99999994 -0 nspeed -0.00603821827 tspeed -0 -0
+CON 42 floor c pos 4.5 -0.0345924795 0.5 normal -0 0.99999994 -0 nspeed -0.00603821827 tspeed -0 -0
+CON 42 floor c pos 4.5 -0.0345924795 -0.5 normal -0 0.99999994 -0 nspeed -0.00603821827 tspeed -0 -0
+CON 42 floor c pos 5.5 -0.0345924795 -0.5 normal -0 0.99999994 -0 nspeed -0.00603821827 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.577470541 0 1 vel 0 1.96432424 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.739914477 0 1 vel 0 4.39334154 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 43 floor c pos 5.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 43 floor c pos 4.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 43 floor c pos 4.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 43 floor c pos 5.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.607415855 0 1 vel 0 1.79671884 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.810258806 0 1 vel 0 4.22065973 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.634573579 0 1 vel 0 1.62946367 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.877731144 0 1 vel 0 4.04833889 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.658949554 0 1 vel 0 1.46255803 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.942337453 0 1 vel 0 3.87637782 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.680549562 0 1 vel 0 1.2960012 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.00408375 0 1 vel 0 3.70477629 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.699379444 0 1 vel 0 1.12979269 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.062976 0 1 vel 0 3.53353333 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.715444982 0 1 vel 0 0.963931382 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.1190201 0 1 vel 0 3.36264825 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.728751957 0 1 vel 0 0.798416793 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.17222214 0 1 vel 0 3.19212031 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.739306092 0 1 vel 0 0.633248091 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.22258794 0 1 vel 0 3.02194881 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.747113168 0 1 vel 0 0.468424618 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.27012348 0 1 vel 0 2.85213304 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.752178907 0 1 vel 0 0.303945601 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.31483471 0 1 vel 0 2.68267202 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.754509091 0 1 vel 0 0.139810354 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.35672748 0 1 vel 0 2.5135653 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.754109383 0 1 vel 0 -0.0239818543 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.39580762 0 1 vel 0 2.34481192 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.750985503 0 1 vel 0 -0.187431738 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.4320811 0 1 vel 0 2.17641115 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.745143175 0 1 vel 0 -0.350540042 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.46555376 0 1 vel 0 2.00836253 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.736588061 0 1 vel 0 -0.513307452 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.49623156 0 1 vel 0 1.8406651 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.725325823 0 1 vel 0 -0.675734639 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.52412021 0 1 vel 0 1.67331815 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.711362123 0 1 vel 0 -0.837822378 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.54922557 0 1 vel 0 1.50632095 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.694702625 0 1 vel 0 -0.999571383 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.57155347 0 1 vel 0 1.3396728 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.675352931 0 1 vel 0 -1.16098237 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.59110963 0 1 vel 0 1.17337298 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.653318644 0 1 vel 0 -1.32205606 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.60790002 0 1 vel 0 1.00742054 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.628605425 0 1 vel 0 -1.48279309 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.62193024 0 1 vel 0 0.841815054 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.601218879 0 1 vel 0 -1.6431942 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.63320613 0 1 vel 0 0.676555693 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.571164548 0 1 vel 0 -1.80326009 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.64173353 0 1 vel 0 0.511641681 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.538448036 0 1 vel 0 -1.96299124 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.64751804 0 1 vel 0 0.347072363 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.503074884 0 1 vel 0 -2.1223886 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.65056551 0 1 vel 0 0.182846993 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.465050668 0 1 vel 0 -2.28145289 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.65088153 0 1 vel 0 0.018964842 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.480398685 0 1 vel 0 0.920881033 0 omega 0 0 0 force 0 191.853943 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.64847195 0 1 vel 0 -0.144574806 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 70 floor a pos -4.5 -0.0174746513 0.5 normal -0 0.99999994 -0 nspeed 2.28145266 tspeed -0 -0
+CON 70 floor a pos -5.5 -0.0174746513 0.5 normal -0 0.99999994 -0 nspeed 2.28145266 tspeed -0 -0
+CON 70 floor a pos -5.5 -0.0174746513 -0.5 normal -0 0.99999994 -0 nspeed 2.28145266 tspeed -0 -0
+CON 70 floor a pos -4.5 -0.0174746513 -0.5 normal -0 0.99999994 -0 nspeed 2.28145266 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.49298963 0 1 vel 0 0.755456388 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.64334238 0 1 vel 0 -0.307772666 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 71 floor a pos -4.5 -0.00980064273 0.5 normal -0 0.99999994 -0 nspeed -0.920880973 tspeed -0 -0
+CON 71 floor a pos -5.5 -0.00980064273 0.5 normal -0 0.99999994 -0 nspeed -0.920880973 tspeed -0 -0
+CON 71 floor a pos -5.5 -0.00980064273 -0.5 normal -0 0.99999994 -0 nspeed -0.920880973 tspeed -0 -0
+CON 71 floor a pos -4.5 -0.00980064273 -0.5 normal -0 0.99999994 -0 nspeed -0.920880973 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.502829254 0 1 vel 0 0.59037751 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.63549852 0 1 vel 0 -0.470629454 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 72 floor a pos -4.5 -0.00350517035 0.5 normal -0 0.99999994 -0 nspeed -0.755456328 tspeed -0 -0
+CON 72 floor a pos -5.5 -0.00350517035 0.5 normal -0 0.99999994 -0 nspeed -0.755456328 tspeed -0 -0
+CON 72 floor a pos -5.5 -0.00350517035 -0.5 normal -0 0.99999994 -0 nspeed -0.755456328 tspeed -0 -0
+CON 72 floor a pos -4.5 -0.00350517035 -0.5 normal -0 0.99999994 -0 nspeed -0.755456328 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.509923339 0 1 vel 0 0.425643623 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.62494612 0 1 vel 0 -0.633145869 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.514277577 0 1 vel 0 0.261254013 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.61169076 0 1 vel 0 -0.795322597 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 74 floor c pos 5.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 74 floor c pos 4.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 74 floor c pos 4.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 74 floor c pos 5.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.515897691 0 1 vel 0 0.0972079933 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.59573805 0 1 vel 0 -0.957160413 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.514789462 0 1 vel 0 -0.0664951801 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.57709372 0 1 vel 0 -1.11865997 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.510958552 0 1 vel 0 -0.229856223 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.55576336 0 1 vel 0 -1.27982211 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.504410625 0 1 vel 0 -0.39287585 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.53175259 0 1 vel 0 -1.44064736 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495151371 0 1 vel 0 -0.555554748 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.50506699 0 1 vel 0 -1.60113645 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.498831689 0 1 vel 0 0.220818698 0 omega 0 0 0 force 0 46.5127373 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.47571218 0 1 vel 0 -1.76129007 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 80 floor a pos -4.5 -0.00242429972 0.5 normal -0 0.99999994 -0 nspeed 0.555554688 tspeed -0 -0
+CON 80 floor a pos -5.5 -0.00242429972 0.5 normal -0 0.99999994 -0 nspeed 0.555554688 tspeed -0 -0
+CON 80 floor a pos -5.5 -0.00242429972 -0.5 normal -0 0.99999994 -0 nspeed 0.555554688 tspeed -0 -0
+CON 80 floor a pos -4.5 -0.00242429972 -0.5 normal -0 0.99999994 -0 nspeed 0.555554688 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.499779314 0 1 vel 0 0.0568571836 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.44369364 0 1 vel 0 -1.92110896 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.497999966 0 1 vel 0 -0.106761657 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.40901709 0 1 vel 0 -2.08059382 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 82 floor c pos 5.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 82 floor c pos 4.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 82 floor c pos 4.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 82 floor c pos 5.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.493499309 0 1 vel 0 -0.270038545 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.37168801 0 1 vel 0 -2.23974562 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495286793 0 1 vel 0 0.107249439 0 omega 0 0 0 force 0 22.6034164 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.33171189 0 1 vel 0 -2.39856458 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 84 floor a pos -4.5 -0.00325033069 0.5 normal -0 0.99999994 -0 nspeed 0.270038515 tspeed -0 -0
+CON 84 floor a pos -5.5 -0.00325033069 0.5 normal -0 0.99999994 -0 nspeed 0.270038515 tspeed -0 -0
+CON 84 floor a pos -5.5 -0.00325033069 -0.5 normal -0 0.99999994 -0 nspeed 0.270038515 tspeed -0 -0
+CON 84 floor a pos -4.5 -0.00325033069 -0.5 normal -0 0.99999994 -0 nspeed 0.270038515 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495285839 0 1 vel 0 -5.63710928e-05 0 omega 0 0 0 force 0 -6.4248991 0 torque 0 0 0 active 1
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.28909433 0 1 vel 0 -2.55705166 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 85 floor a pos -4.5 -0.00235658884 0.5 normal -0 0.99999994 -0 nspeed -0.107249431 tspeed -0 -0
+CON 85 floor a pos -5.5 -0.00235658884 0.5 normal -0 0.99999994 -0 nspeed -0.107249431 tspeed -0 -0
+CON 85 floor a pos -5.5 -0.00235658884 -0.5 normal -0 0.99999994 -0 nspeed -0.107249431 tspeed -0 -0
+CON 85 floor a pos -4.5 -0.00235658884 -0.5 normal -0 0.99999994 -0 nspeed -0.107249431 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.24384081 0 1 vel 0 -2.71520758 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 86 floor a pos -4.5 -0.00235706568 0.5 normal -0 0.99999994 -0 nspeed 5.63710892e-05 tspeed -0 -0
+CON 86 floor a pos -5.5 -0.00235706568 0.5 normal -0 0.99999994 -0 nspeed 5.63710892e-05 tspeed -0 -0
+CON 86 floor a pos -5.5 -0.00235706568 -0.5 normal -0 0.99999994 -0 nspeed 5.63710892e-05 tspeed -0 -0
+CON 86 floor a pos -4.5 -0.00235706568 -0.5 normal -0 0.99999994 -0 nspeed 5.63710892e-05 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.19595695 0 1 vel 0 -2.87303281 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.14544809 0 1 vel 0 -3.03052831 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.09231985 0 1 vel 0 -3.18769455 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.03657758 0 1 vel 0 -3.34453249 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.9782269 0 1 vel 0 -3.5010426 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.917273164 0 1 vel 0 -3.65722561 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.853721797 0 1 vel 0 -3.81308222 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.787578225 0 1 vel 0 -3.96861315 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.71884793 0 1 vel 0 -4.12381887 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.647536278 0 1 vel 0 -4.27869987 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.573648632 0 1 vel 0 -4.4332571 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.497190446 0 1 vel 0 -4.58749151 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.418167055 0 1 vel 0 -4.74140358 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.481725335 0 1 vel 0 3.81349659 0 omega 0 0 0 force 0 512.699402 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 100 floor b pos 0.5 -0.0409164727 0.5 normal -0 0.99999994 -0 nspeed 4.7414031 tspeed -0 -0
+CON 100 floor b pos -0.5 -0.0409164727 0.5 normal -0 0.99999994 -0 nspeed 4.7414031 tspeed -0 -0
+CON 100 floor b pos -0.5 -0.0409164727 -0.5 normal -0 0.99999994 -0 nspeed 4.7414031 tspeed -0 -0
+CON 100 floor b pos 0.5 -0.0409164727 -0.5 normal -0 0.99999994 -0 nspeed 4.7414031 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.542425752 0 1 vel 0 3.64202642 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 101 floor b pos 0.5 -0.00913733244 0.5 normal -0 0.99999994 -0 nspeed -3.81349635 tspeed -0 -0
+CON 101 floor b pos -0.5 -0.00913733244 0.5 normal -0 0.99999994 -0 nspeed -3.81349635 tspeed -0 -0
+CON 101 floor b pos -0.5 -0.00913733244 -0.5 normal -0 0.99999994 -0 nspeed -3.81349635 tspeed -0 -0
+CON 101 floor b pos 0.5 -0.00913733244 -0.5 normal -0 0.99999994 -0 nspeed -3.81349635 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.600274324 0 1 vel 0 3.4709146 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.655277014 0 1 vel 0 3.30016041 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 103 floor a pos -4.5 -0.00235843658 0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 103 floor a pos -5.5 -0.00235843658 0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 103 floor a pos -5.5 -0.00235843658 -0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 103 floor a pos -4.5 -0.00235843658 -0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 103 floor c pos 5.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 103 floor c pos 4.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 103 floor c pos 4.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 103 floor c pos 5.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+END 8
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.707439721 0 1 vel 0 3.12976313 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.756768405 0 1 vel 0 2.9597218 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.803269029 0 1 vel 0 2.79003596 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.846947432 0 1 vel 0 2.62070489 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.887809575 0 1 vel 0 2.45172763 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.925861299 0 1 vel 0 2.28310347 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.961108506 0 1 vel 0 2.11483169 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.993557036 0 1 vel 0 1.94691157 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.02321279 0 1 vel 0 1.77934265 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.05008149 0 1 vel 0 1.61212397 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.07416904 0 1 vel 0 1.44525456 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.09548128 0 1 vel 0 1.27873397 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.11402392 0 1 vel 0 1.11256146 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.12980282 0 1 vel 0 0.946736276 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.14282382 0 1 vel 0 0.781257629 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.15309262 0 1 vel 0 0.616124809 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.16061497 0 1 vel 0 0.451337099 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.16539657 0 1 vel 0 0.286893815 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.16744316 0 1 vel 0 0.122794211 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.16676044 0 1 vel 0 -0.0409624353 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.16335416 0 1 vel 0 -0.204376832 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.15723002 0 1 vel 0 -0.367449701 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.14839363 0 1 vel 0 -0.530181766 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.13685071 0 1 vel 0 -0.692573726 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.12260699 0 1 vel 0 -0.854626298 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.10566795 0 1 vel 0 -1.01634014 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.0860393 0 1 vel 0 -1.17771602 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.06372678 0 1 vel 0 -1.33875465 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.03873587 0 1 vel 0 -1.49945664 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 1.01107216 0 1 vel 0 -1.65982294 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.980741262 0 1 vel 0 -1.81985402 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.94774878 0 1 vel 0 -1.9795506 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.912100196 0 1 vel 0 -2.13891339 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.873801112 0 1 vel 0 -2.29794312 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.832857132 0 1 vel 0 -2.45664048 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.789273679 0 1 vel 0 -2.61500621 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.743056297 0 1 vel 0 -2.77304101 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.694210529 0 1 vel 0 -2.9307456 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.642741859 0 1 vel 0 -3.08812046 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.58865577 0 1 vel 0 -3.24516654 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.531957686 0 1 vel 0 -3.40188432 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.472653121 0 1 vel 0 -3.55827451 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.520051122 0 1 vel 0 2.84387803 0 omega 0 0 0 force 0 383.682922 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 146 floor b pos 0.5 -0.0136734247 0.5 normal -0 0.99999994 -0 nspeed 3.55827427 tspeed -0 -0
+CON 146 floor b pos -0.5 -0.0136734247 0.5 normal -0 0.99999994 -0 nspeed 3.55827427 tspeed -0 -0
+CON 146 floor b pos -0.5 -0.0136734247 -0.5 normal -0 0.99999994 -0 nspeed 3.55827427 tspeed -0 -0
+CON 146 floor b pos 0.5 -0.0136734247 -0.5 normal -0 0.99999994 -0 nspeed 3.55827427 tspeed -0 -0
+END 4
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.564625025 0 1 vel 0 2.67443442 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.606380761 0 1 vel 0 2.50534487 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+CON 148 floor a pos -4.5 -0.00235843658 0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 148 floor a pos -5.5 -0.00235843658 0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 148 floor a pos -5.5 -0.00235843658 -0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 148 floor a pos -4.5 -0.00235843658 -0.5 normal -0 0.99999994 -0 nspeed 0.000163398581 tspeed -0 -0
+CON 148 floor c pos 5.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 148 floor c pos 4.5 -0.0345426798 0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 148 floor c pos 4.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+CON 148 floor c pos 5.5 -0.0345426798 -0.5 normal -0 0.99999994 -0 nspeed -0.00597376609 tspeed -0 -0
+END 8
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.64532423 0 1 vel 0 2.33660865 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0
+> UPDATE w 0.016666668
+OK
+> BODY a
+BODY a mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 -5 0.495283127 0 1 vel 0 -0.000163398596 0 omega 0 0 0 force 0 -0.00642871857 0 torque 0 0 0 active 0
+> BODY b
+BODY b mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 0 0.681461334 0 1 vel 0 2.16822505 0 omega 0 0 0 force 0 -9.81000042 0 torque 0 0 0 active 1
+> BODY c
+BODY c mass 2 0.333333343 0.333333343 0.333333343 matrix 1 0 0 0 -0 1 0 0 0 0 1 0 5 0.430914611 0 1 vel 0 0.00597376656 0 omega 0 0 0 force 0 -0.00310993195 0 torque 0 0 0 active 0
+> CONTACTS
+END 0

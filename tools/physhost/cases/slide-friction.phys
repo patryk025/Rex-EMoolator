@@ -1,0 +1,19 @@
+# Boxes pushed along the floor at 200 units/s. mu 0.5, mu 0.05 and mu 0 side by
+# side (the floor itself has no friction value: the contact takes the body's).
+@box 1 0 -10 0 2000 20 400
+Create world.sek
+SetGravity 0 -300 0
+AddBody 100 2 0.5 0.5 0 0 100000 1 0 20 20 20
+AddBody 101 2 0.05 0.05 0 0 100000 1 0 20 20 20
+AddBody 102 2 0 0 0 0 100000 1 0 20 20 20
+SetPosition 100 -500 10 -100
+SetPosition 101 -500 10 0
+SetPosition 102 -500 10 100
+Start
+# let them settle first
+FRAME 16 20
+BODIES
+SetVelocity 100 200 0 0 1
+SetVelocity 101 200 0 0 1
+SetVelocity 102 200 0 0 1
+@trace 60 16 100 101 102

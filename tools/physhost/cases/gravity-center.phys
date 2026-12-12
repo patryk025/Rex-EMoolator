@@ -1,0 +1,30 @@
+# Central gravity, the magnets of the NUREK scene: a body with SetGravityCenter
+# and SetG pulls (or with a negative G pushes) the others.
+@box 1 0 -1000 0 100 20 100
+Create world.sek
+SetGravity 0 0 0
+AddBody 100 10 0.5 0.5 0 0 100000 1 2 10 10 10
+AddBody 101 1 0.5 0.5 0 0 100000 1 2 5 5 5
+AddBody 102 1 0.5 0.5 0 0 100000 1 2 5 5 5
+SetPosition 100 0 0 0
+SetPosition 101 100 0 0
+SetPosition 102 0 200 0
+SetGravityCenter 100 1
+SetG 100 1000000
+Start
+@repeat 3
+FRAME 16
+BODIES
+@end
+# 102 is taken out of the pull of 100
+AddGravityEx 102 100 1
+@repeat 3
+FRAME 16
+BODIES
+@end
+# repulsion
+SetG 100 -1000000
+@repeat 3
+FRAME 16
+BODIES
+@end
