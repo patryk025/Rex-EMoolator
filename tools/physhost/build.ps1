@@ -17,8 +17,7 @@ if (-not (Test-Path -LiteralPath $vcvars)) {
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $output = (Resolve-Path -LiteralPath $OutputDirectory).Path
-$source = Join-Path $PSScriptRoot 'physhost.cpp'
-$object = Join-Path $output 'physhost.obj'
+$sources = 'physhost.cpp', 'sekai.cpp', 'newton.cpp' | ForEach-Object { "`"$(Join-Path $PSScriptRoot $_)`"" }
 $exe = Join-Path $output 'physhost.exe'
 
 $command = @(
@@ -26,7 +25,7 @@ $command = @(
     # /EHa: library crashes are caught as SEH exceptions and reported, not fatal.
     # /DYNAMICBASE:NO with a high base keeps 0x10000000 free for the library,
     # so crash addresses reported as RVAs match the Ghidra listings.
-    "cl.exe /nologo /O1 /W3 /EHa /MT /D_CRT_SECURE_NO_WARNINGS /Fo`"$object`" /Fe`"$exe`" `"$source`" user32.lib /link /BASE:0x00400000 /DYNAMICBASE:NO /NXCOMPAT:NO"
+    "cl.exe /nologo /O1 /W3 /EHa /MT /D_CRT_SECURE_NO_WARNINGS /Fo`"$output\\`" /Fe`"$exe`" $($sources -join ' ') user32.lib /link /BASE:0x00400000 /DYNAMICBASE:NO /NXCOMPAT:NO"
 ) -join ' && '
 
 & cmd.exe /d /s /c $command
