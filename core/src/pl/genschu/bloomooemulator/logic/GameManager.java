@@ -3,6 +3,8 @@ package pl.genschu.bloomooemulator.logic;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Json;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -22,12 +24,12 @@ public class GameManager {
             //noinspection ResultOfMethodCallIgnored
             file.getParentFile().mkdirs();
             if (file.exists()) {
-                // load json from file
-                String json = loadFile(file);
-                Json jsonParser = new Json();
-                GameEntry[] entries = jsonParser.fromJson(GameEntry[].class, json);
+                JsonValue json = new JsonReader().parse(loadFile(file));
+                boolean migrated = migrateStorageIds(json);
+                GameEntry[] entries = new Json().readValue(GameEntry[].class, json);
                 games = new Array<>(entries);
-                if (migrateEntries()) {
+                migrated |= migrateEntries();
+                if (migrated) {
                     saveData();
                 }
             }
@@ -36,10 +38,26 @@ public class GameManager {
         }
     }
 
+    private static boolean migrateStorageIds(JsonValue entries) {
+        boolean migrated = false;
+        for (JsonValue entry : entries) {
+            JsonValue storageId = entry.remove("storageId");
+            if (storageId == null) continue;
+
+            // The old numeric id was a list index. Keep the UUID naming the storage directory.
+            if (!GameEntry.isValidId(entry.getString("id", null)) && storageId.isString()) {
+                entry.remove("id");
+                entry.addChild("id", new JsonValue(storageId.asString()));
+            }
+            migrated = true;
+        }
+        return migrated;
+    }
+
     private boolean migrateEntries() {
         boolean migrated = false;
         for (GameEntry game : games) {
-            migrated |= game.ensureStorageId();
+            migrated |= game.ensureId();
             migrated |= game.ensureDllHash();
             migrated |= game.ensureGameIdentity();
             migrated |= game.normalizeMouseMode();
@@ -77,9 +95,8 @@ public class GameManager {
     }
 
     public void addGame(GameEntry game) {
-        game.ensureStorageId();
+        game.ensureId();
         games.add(game);
-        game.setId(games.size - 1);
         saveData();
     }
 
@@ -89,13 +106,15 @@ public class GameManager {
     }
 
     public void updateGame(GameEntry game) {
-        for(int i = 0; i < games.size; i++) {
-            if(games.get(i).getId() == game.getId()) {
+        for (int i = 0; i < games.size; i++) {
+            if (game.getId().equals(games.get(i).getId())) {
                 games.set(i, game);
-                break;
+                saveData();
+                return;
             }
         }
-        saveData();
+
+        throw new IllegalArgumentException("Game entry not found");
     }
 
     public void runGame(GameEntry game) {

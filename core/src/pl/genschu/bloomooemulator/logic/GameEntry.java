@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 public class GameEntry implements Serializable {
-    private int id;
+    private String id;
     private String name;
     private String version;
     private String gameName;
@@ -25,7 +25,6 @@ public class GameEntry implements Serializable {
     private String path;
     private String rootPath;
     private String iniPath;
-    private String storageId;
     private String mouseMode;
     private String legacyClockProfile;
     private boolean mouseVirtualJoystick;
@@ -47,11 +46,10 @@ public class GameEntry implements Serializable {
     }
 
     public GameEntry(String name, String path, String rootPath, String mouseMode, boolean mouseVirtualJoystick, boolean showLicenceCodeHint, boolean maintainAspectRatio) {
-        this.id = -1;
+        this.id = UUID.randomUUID().toString();
         this.name = name;
         this.path = path;
         this.rootPath = SubdirectoryFileSystem.normalize(rootPath);
-        this.storageId = UUID.randomUUID().toString();
         this.version = searchForDllFiles(path);
         this.mouseMode = mouseMode;
         this.mouseVirtualJoystick = mouseVirtualJoystick;
@@ -220,11 +218,11 @@ public class GameEntry implements Serializable {
         return sb.toString();
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -273,27 +271,20 @@ public class GameEntry implements Serializable {
         this.iniPath = iniPath;
     }
 
-    public String getStorageId() {
-        ensureStorageId();
-        return storageId;
-    }
-
-    public void setStorageId(String storageId) {
-        this.storageId = storageId;
-    }
-
-    public boolean ensureStorageId() {
-        if (storageId == null || storageId.isBlank()) {
-            storageId = UUID.randomUUID().toString();
-            return true;
-        }
+    static boolean isValidId(String id) {
+        if (id == null || id.isBlank()) return false;
         try {
-            UUID.fromString(storageId);
-            return false;
-        } catch (IllegalArgumentException ignored) {
-            storageId = UUID.randomUUID().toString();
+            UUID.fromString(id);
             return true;
+        } catch (IllegalArgumentException ignored) {
+            return false;
         }
+    }
+
+    public boolean ensureId() {
+        if (isValidId(id)) return false;
+        id = UUID.randomUUID().toString();
+        return true;
     }
 
     public String getGameName() {
@@ -372,7 +363,7 @@ public class GameEntry implements Serializable {
     /**
      * Rewrites a legacy {@code mouseMode} (stored as a localized label) to the
      * stable {@link MouseMode#key()}. Returns {@code true} if the value changed,
-     * so the caller can persist; mirrors {@link #ensureStorageId()} / {@link #ensureDllHash()}.
+     * so the caller can persist; mirrors {@link #ensureId()} / {@link #ensureDllHash()}.
      */
     public boolean normalizeMouseMode() {
         String normalized = MouseMode.fromStored(mouseMode).key();

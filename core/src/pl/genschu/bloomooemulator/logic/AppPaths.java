@@ -30,7 +30,7 @@ public final class AppPaths {
     }
 
     public static File storageDirFor(GameEntry game) {
-        return new File(storageRootDir(), game.getStorageId());
+        return new File(storageRootDir(), game.getId());
     }
 
     public static File patchesRootDir() {

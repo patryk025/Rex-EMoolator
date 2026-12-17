@@ -43,7 +43,7 @@ class GameSourceScannerTest {
         assertEquals("herkules.ini", first.getIniPath().toLowerCase(Locale.ROOT));
         assertEquals("odyseusz.ini", second.getIniPath().toLowerCase(Locale.ROOT));
         assertNotEquals(first.getDllHash(), second.getDllHash());
-        assertNotEquals(first.getStorageId(), second.getStorageId());
+        assertNotEquals(first.getId(), second.getId());
         try (var data = first.openAssets().open("dane/application.def")) {
             assertEquals("Herkules", new String(data.readAllBytes(), StandardCharsets.UTF_8));
         }
@@ -62,14 +62,14 @@ class GameSourceScannerTest {
         game(temp.resolve("First"), "Herkules");
         game(temp.resolve("Second"), "Odyseusz");
         var original = entry(temp.toString(), "First");
-        String storage = original.getStorageId();
+        String storage = original.getId();
         String oldHash = original.getDllHash();
         original.setSource(temp.toString(), "Second");
         assertNotEquals(oldHash, original.getDllHash());
         assertEquals("odyseusz.ini", original.getIniPath().toLowerCase(Locale.ROOT));
         var restored = new Json().fromJson(GameEntry.class, new Json().toJson(original));
         assertEquals("Second", restored.getRootPath());
-        assertEquals(storage, restored.getStorageId());
+        assertEquals(storage, restored.getId());
         assertTrue(restored.openAssets().exists("Odyseusz.ini"));
         restored.setIniPath(null);
         restored.setDllHash(null);

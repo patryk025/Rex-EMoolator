@@ -81,7 +81,7 @@ class GameIdentityResolverTest {
         old.setDllHash(HASH);
         old.setGameName(AMBIGUOUS);
         old.setFamilyOverride("custom-patches");
-        String storageId = old.getStorageId();
+        String id = old.getId();
         Path library = temp.resolve("library");
         Files.createDirectories(library);
         Files.writeString(library.resolve("games.json"), new Json().toJson(new GameEntry[]{old}));
@@ -90,7 +90,7 @@ class GameIdentityResolverTest {
         assertEquals(ODYSEUSZ, migrated.getGameName());
         assertEquals("My custom name", migrated.getName());
         assertEquals("custom-patches", migrated.resolveFamily());
-        assertEquals(storageId, migrated.getStorageId());
+        assertEquals(id, migrated.getId());
         assertEquals(HASH, migrated.getDllHash());
         assertFalse(migrated.ensureGameIdentity());
         var persisted = new Json().fromJson(GameEntry[].class, Files.readString(library.resolve("games.json")))[0];

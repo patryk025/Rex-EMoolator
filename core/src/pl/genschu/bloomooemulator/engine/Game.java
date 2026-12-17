@@ -419,7 +419,7 @@ public class Game {
             if (Gdx.app != null
                     && Gdx.app.getType() == com.badlogic.gdx.Application.ApplicationType.Android
                     && Gdx.files != null) {
-                return Gdx.files.local("storage/" + this.game.getStorageId()).file();
+                return Gdx.files.local("storage/" + this.game.getId()).file();
             }
         } catch (Exception ignored) {
             // fallthrough to user.home
@@ -1218,7 +1218,7 @@ public class Game {
         if (Gdx.app == null || Gdx.app.getType() != Application.ApplicationType.Android) {
             return vfs.getFileHandle(vfsPath);
         }
-        return AudioFileResolver.resolveForPlayback(vfs, game.getStorageId(), vfsPath);
+        return AudioFileResolver.resolveForPlayback(vfs, game.getId(), vfsPath);
     }
 
     public INIManager getGameINI() {
