@@ -166,7 +166,7 @@ jobs:
         with:
           ref: benchmarks
           path: benchmarks
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: engine-crosscheck
           path: replay
