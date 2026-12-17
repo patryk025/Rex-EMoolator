@@ -96,20 +96,10 @@ jobs:
 
   # The original engines only run on Windows, so their results are recorded locally
   # (tools/crosscheck) and committed; this job replays them against the interpreter.
-  # Report-only for now: mismatches show up in the summary, not as a red build.
+  # Only previously passing case/engine pairs are required to stay green.
   engine-crosscheck:
     name: Original engine crosscheck
     runs-on: ubuntu-latest
-    if: |
-      github.event_name == 'pull_request' ||
-      github.event_name == 'push' && (
-        startsWith(github.event.head_commit.message, 'fix') ||
-        startsWith(github.event.head_commit.message, 'feat') ||
-        startsWith(github.event.head_commit.message, 'refactor') ||
-        startsWith(github.event.head_commit.message, 'perf') ||
-        startsWith(github.event.head_commit.message, 'test') ||
-        startsWith(github.ref, 'refs/tags/v')
-      )
 
     steps:
       - name: Checkout code
@@ -128,16 +118,28 @@ jobs:
         run: chmod +x gradlew
 
       - name: Check that the recorded results match the cases
-        run: python3 tools/crosscheck/crosscheck.py verify
+        run: |
+          python3 tools/crosscheck/crosscheck.py verify
+          python3 -m unittest discover -s tools/crosscheck
 
       - name: Replay recorded engine results
         run: ./gradlew :core:crosscheck --no-daemon
 
+      - name: Read crosscheck baseline
+        uses: actions/checkout@v5
+        with:
+          ref: benchmarks
+          path: benchmarks
+          persist-credentials: false
+
+      - name: Check for regressions
+        run: python3 tools/crosscheck/compare.py core/build/reports/crosscheck benchmarks/dev/crosscheck
+
       - name: Publish summary
         if: always()
         run: |
-          if [ -f core/build/reports/crosscheck/summary.md ]; then
-            cat core/build/reports/crosscheck/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f core/build/reports/crosscheck/changes.md ]; then
+            cat core/build/reports/crosscheck/changes.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload crosscheck report
@@ -148,3 +150,39 @@ jobs:
           path: |
             core/build/reports/crosscheck/
             core/build/test-results/crosscheck/*.xml
+
+  publish-crosscheck:
+    needs: engine-crosscheck
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: benchmarks-writer
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: benchmarks
+          path: benchmarks
+      - uses: actions/download-artifact@v6
+        with:
+          name: engine-crosscheck
+          path: replay
+      - name: Recheck against the latest baseline and publish
+        working-directory: benchmarks
+        run: |
+          main_ref=$(git ls-remote --exit-code origin refs/heads/main)
+          if [[ "${main_ref%%[[:space:]]*}" != "$GITHUB_SHA" ]]; then
+            echo "Skipping outdated main run"
+            exit 0
+          fi
+          python3 ../tools/crosscheck/compare.py ../replay/reports/crosscheck dev/crosscheck --publish "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dev/crosscheck/baseline.json dev/crosscheck/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update engine crosscheck for $GITHUB_SHA"
+            git push origin HEAD:benchmarks
+          fi

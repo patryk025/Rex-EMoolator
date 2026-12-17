@@ -645,7 +645,7 @@ project(":core") {
         outputs.dir(reportDir)
         systemProperty 'crosscheck.manifest', manifest.absolutePath
         systemProperty 'crosscheck.report', reportDir.get().asFile.absolutePath
-        ignoreFailures = !project.hasProperty('crosscheckStrict')
+        systemProperty 'crosscheck.strict', project.hasProperty('crosscheckStrict')
         jvmArgs "-javaagent:${configurations.testRuntimeClasspath.find { it.name.contains('mockito-core') }}", '-Xshare:off'
     }
 

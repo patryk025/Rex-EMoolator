@@ -8,12 +8,13 @@ on:
       - fix/**
       - perf/**
 
-# github-action-benchmark pushes history to gh-pages and comments on regressions
+# github-action-benchmark shares the benchmarks branch with the engine crosscheck.
 permissions:
   contents: write
 
 jobs:
   jmh-benchmarks:
+    concurrency: benchmarks-writer
     if: startsWith(github.event.head_commit.message, 'perf:')
     runs-on: ubuntu-latest
 
