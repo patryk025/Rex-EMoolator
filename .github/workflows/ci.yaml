@@ -78,7 +78,6 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: gradle
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
@@ -87,7 +86,23 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run core tests
-        run: ./gradlew :core:test --no-daemon
+        run: |
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if ./gradlew :core:test --no-daemon 2>&1 | tee "$log"; then
+              exit 0
+            else
+              status=${PIPESTATUS[0]}
+            fi
+            if [ "$attempt" -eq 3 ] ||
+               ! grep -Fq "Could not resolve all artifacts for configuration 'classpath'" "$log" ||
+               ! grep -Fq 'Received status code 429 from server: Too Many Requests' "$log"; then
+              exit "$status"
+            fi
+            echo "Maven Central rate limited buildscript dependencies; retrying."
+            sleep $((attempt * 30))
+          done
 
       - name: Upload test results
         uses: actions/upload-artifact@v6
