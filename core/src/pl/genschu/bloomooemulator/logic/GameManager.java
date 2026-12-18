@@ -34,7 +34,8 @@ public class GameManager {
                 }
             }
         } catch(Exception e) {
-            Gdx.app.error("GameManager", "Error loading games.json", e);
+            System.err.println("GameManager: Error loading games.json");
+            e.printStackTrace(System.err);
         }
     }
 
@@ -73,9 +74,11 @@ public class GameManager {
                 content.append((char) data);
             }
         } catch (IOException e) {
-            Gdx.app.error("GameManager", "Error reading file: " + file.getAbsolutePath(), e);
+            System.err.println("GameManager: Error reading file: " + file.getAbsolutePath());
+            e.printStackTrace(System.err);
         } catch (Exception e) {
-            Gdx.app.error("GameManager", "Unexpected error", e);
+            System.err.println("GameManager: Unexpected error");
+            e.printStackTrace(System.err);
         }
         return content.toString();
     }
@@ -84,9 +87,11 @@ public class GameManager {
         try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(data);
         } catch (IOException e) {
-            Gdx.app.error("GameManager", "Error writing file: " + file.getAbsolutePath(), e);
+            System.err.println("GameManager: Error writing file: " + file.getAbsolutePath());
+            e.printStackTrace(System.err);
         } catch (Exception e) {
-            Gdx.app.error("GameManager", "Unexpected error", e);
+            System.err.println("GameManager: Unexpected error");
+            e.printStackTrace(System.err);
         }
     }
 
