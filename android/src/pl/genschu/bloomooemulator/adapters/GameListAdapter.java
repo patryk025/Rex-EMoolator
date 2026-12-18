@@ -21,8 +21,8 @@ import pl.genschu.bloomooemulator.logic.GameEntry;
 
 public class GameListAdapter extends RecyclerView.Adapter<GameListAdapter.GameViewHolder> {
 
-    private Array<GameEntry> games;
-    private Context context;
+    private final Array<GameEntry> games;
+    private final Context context;
 
     public GameListAdapter(Context context, Array<GameEntry> games) {
         this.context = context;
@@ -68,7 +68,10 @@ public class GameListAdapter extends RecyclerView.Adapter<GameListAdapter.GameVi
             patchesButton = itemView.findViewById(R.id.patchesButton);
 
             runButton.setOnClickListener(v -> {
-                int position = getAdapterPosition();
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 GameEntry game = games.get(position);
 
                 if (context instanceof GameListActivity) {
@@ -81,20 +84,28 @@ public class GameListAdapter extends RecyclerView.Adapter<GameListAdapter.GameVi
             });
 
             editButton.setOnClickListener(v -> {
-                int position = getAdapterPosition();
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 GameEntry game = games.get(position);
                 ((GameListActivity) context).showGameDialog(game);
             });
 
             deleteButton.setOnClickListener(v -> {
-                int position = getAdapterPosition();
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 GameEntry game = games.get(position);
                 ((GameListActivity) context).showDeleteDialog(game);
-                notifyItemRemoved(position);
             });
 
             patchesButton.setOnClickListener(v -> {
-                int position = getAdapterPosition();
+                int position = getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) {
+                    return;
+                }
                 GameEntry game = games.get(position);
                 Intent i = new Intent(context, PatchManagerActivity.class);
                 i.putExtra("game", game);
