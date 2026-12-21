@@ -124,5 +124,47 @@
         "PASS": 52
       }
     }
+  },
+  {
+    "commit": "7cb4ff78c5e11db142ef5b533e147f2ab49fc3e7",
+    "date": "2026-12-21T15:02:08.605867+00:00",
+    "totals": {
+      "PARTIAL": 8487,
+      "FAIL": 1851,
+      "SKIPPED": 1434,
+      "PASS": 2240
+    },
+    "variants": {
+      "BLOOMOO": {
+        "PARTIAL": 2099,
+        "FAIL": 307,
+        "SKIPPED": 171,
+        "PASS": 587
+      },
+      "PIKLIB_7_2": {
+        "PARTIAL": 600,
+        "FAIL": 82,
+        "SKIPPED": 62,
+        "PASS": 160
+      },
+      "PIKLIB_8": {
+        "PARTIAL": 4542,
+        "FAIL": 615,
+        "SKIPPED": 345,
+        "PASS": 1278
+      },
+      "PIKLIB_6_1": {
+        "FAIL": 677,
+        "PARTIAL": 810,
+        "SKIPPED": 610,
+        "PASS": 163
+      },
+      "PIKLIB_7_1": {
+        "PARTIAL": 436,
+        "FAIL": 170,
+        "SKIPPED": 246,
+        "PASS": 52
+      }
+    }
   }
 ]
