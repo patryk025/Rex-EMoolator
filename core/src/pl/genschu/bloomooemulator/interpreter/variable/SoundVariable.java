@@ -362,10 +362,10 @@ public record SoundVariable(
         Map.entry("STOP", MethodSpec.of((self, args, ctx) -> {
             SoundVariable snd = (SoundVariable) self;
             boolean emit = !args.isEmpty() && ArgumentHelper.getBoolean(args.get(0));
-            snd.stop(emit);
             if (ctx != null && ctx.getGame() != null) {
                 ctx.getGame().getPlayingAudios().remove(snd);
             }
+            snd.stop(emit);
             return MethodResult.noReturn();
         }))
     );
