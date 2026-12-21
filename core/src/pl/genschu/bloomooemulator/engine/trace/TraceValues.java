@@ -120,7 +120,8 @@ public final class TraceValues {
             audio.put("playing", s.playing);
             audio.put("paused", s.paused);
             audio.put("durationSeconds", (double)s.duration);
-            audio.put("playStartMonotonicSeconds", s.playStartTime);
+            audio.put("segmentStartMonotonicSeconds", s.segmentStartTime);
+            audio.put("playedSeconds", s.playedSeconds);
             audio.put("pausedAtMonotonicSeconds", s.pausedAt);
             audio.put("sampleRate", s.sampleRate);
             audio.put("currentSampleRate", s.currentSampleRate);

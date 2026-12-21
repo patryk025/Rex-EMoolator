@@ -10,6 +10,7 @@ import pl.genschu.bloomooemulator.engine.Game;
 import pl.genschu.bloomooemulator.engine.update.UpdateManager;
 import pl.genschu.bloomooemulator.interpreter.context.Context;
 import pl.genschu.bloomooemulator.interpreter.runtime.ExecutionContext;
+import pl.genschu.bloomooemulator.interpreter.values.IntValue;
 import pl.genschu.bloomooemulator.interpreter.variable.PlaybackObserver;
 import pl.genschu.bloomooemulator.interpreter.variable.SoundVariable;
 import pl.genschu.bloomooemulator.interpreter.variable.Variable;
@@ -79,5 +80,27 @@ class SoundReplayFromFinishTest {
         MethodHelper.callWithContext(scene, snd, "PLAY");
         MethodHelper.callWithContext(scene, snd, "PLAY");
         assertEquals(1, game.getPlayingAudios().size());
+    }
+
+    @Test void changePitchHalfway() {
+        try (var time = mockStatic(TimeUtils.class)) {
+            AtomicLong now = new AtomicLong(1_000_000_000L);
+            time.when(TimeUtils::nanoTime).thenAnswer(i -> now.get());
+            Game game = new Game(null, null, now::get);
+            Context scene = new Context(new ExecutionContext(), null, game);
+            SoundVariable snd = new SoundVariable("TEST");
+            snd.state().sound = mock(Sound.class);
+            snd.state().duration = 10;
+            scene.setVariable(snd.name(), snd);
+            MethodHelper.callWithContext(scene, snd, "PLAY");
+            now.addAndGet(5_000_000_000L);
+            MethodHelper.callWithContext(scene, snd, "SETFREQ", new IntValue(44100));
+            assertFalse(snd.pollFinished());
+            // the other 5 s of the recording play twice as fast
+            now.addAndGet(2_400_000_000L);
+            assertFalse(snd.pollFinished());
+            now.addAndGet(100_000_000L);
+            assertTrue(snd.pollFinished());
+        }
     }
 }

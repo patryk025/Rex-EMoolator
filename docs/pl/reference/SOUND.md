@@ -120,6 +120,8 @@ void SETFREQ(INTEGER sampleRate)
 
 Ustawia bieżące próbkowanie odtwarzanego dźwięku (w hercach). Wartość różna od próbkowania oryginalnego pliku zmienia wysokość i prędkość odtwarzania proporcjonalnie do stosunku obu wartości. Próbkowanie pliku oryginalnego silnik traktuje domyślnie jako `22050` Hz.
 
+Zmiana w trakcie odtwarzania nie restartuje dźwięku: reszta nagrania gra od bieżącego miejsca w nowym tempie, a `ONFINISHED` przychodzi, gdy bufor faktycznie skończy grać. `0` przywraca próbkowanie pliku, a wartość spoza zakresu 100–200000 Hz jest ignorowana. Ustawione próbkowanie zostaje przy kolejnych `PLAY`; `LOAD` przywraca próbkowanie nowego pliku.
+
 **Parametry**
 
 - `sampleRate` — docelowe próbkowanie w Hz.

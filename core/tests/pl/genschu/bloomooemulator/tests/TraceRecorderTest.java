@@ -189,7 +189,7 @@ class TraceRecorderTest {
         sound.state().sound = org.mockito.Mockito.mock(com.badlogic.gdx.audio.Sound.class);
         sound.state().playing = true;
         sound.state().paused = true;
-        sound.state().playStartTime = 12.5;
+        sound.state().segmentStartTime = 12.5;
         var audio = (Map<?, ?>)TraceValues.snapshot(sound).get("state");
         sound.state().playing = false;
         assertEquals(true, audio.get("playing"));

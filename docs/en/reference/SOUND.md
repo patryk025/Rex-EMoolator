@@ -120,6 +120,8 @@ void SETFREQ(INTEGER sampleRate)
 
 Sets the current playback sample rate (in hertz). A value different from the source file's sample rate scales the playback pitch and speed proportionally to the ratio of the two. The engine assumes a default source sample rate of `22050` Hz.
 
+Changing it during playback does not restart the sound: the rest of the recording plays from the current position at the new speed, and `ONFINISHED` arrives when the buffer actually stops playing. `0` restores the file's sample rate, and a value outside 100–200000 Hz is ignored. The rate set stays for later `PLAY` calls; `LOAD` restores the new file's rate.
+
 **Parameters**
 
 - `sampleRate` — the target sample rate in Hz.

@@ -1,7 +1,9 @@
 package pl.genschu.bloomooemulator.interpreter.variable;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.TimeUtils;
 import pl.genschu.bloomooemulator.annotations.InternalMutable;
 import pl.genschu.bloomooemulator.interpreter.context.Context;
@@ -37,7 +39,10 @@ public record SoundVariable(
         public int channels = 1;
         public int bitsPerSample = 16;
         public float duration = 0f;
-        public double playStartTime = 0;
+        /** Monotonic time (s) at which the current playback segment began: PLAY, RESUME or SETFREQ. */
+        public double segmentStartTime = 0;
+        /** Seconds of the recording played before {@link #segmentStartTime}. */
+        public double playedSeconds = 0;
         public String filename = "";
 
         // Playback observers
@@ -170,6 +175,10 @@ public record SoundVariable(
     // PLAYBACK METHODS (for managers)
     // ========================================
 
+    /** DSBFREQUENCY_MIN / DSBFREQUENCY_MAX: SetFrequency refuses rates outside this range. */
+    private static final int MIN_FREQUENCY = 100;
+    private static final int MAX_FREQUENCY = 200_000;
+
     public void play() {
         state.paused = false;
         if (state.sound == null) {
@@ -185,9 +194,10 @@ public record SoundVariable(
             state.soundId = state.sound.play();
             state.playing = true;
             state.sound.setVolume(state.soundId, 1.0f);
-            state.sound.setPitch(state.soundId, (float) state.currentSampleRate / state.sampleRate);
+            state.sound.setPitch(state.soundId, playbackPitch());
             state.sound.setLooping(state.soundId, false);
-            state.playStartTime = TimeUtils.nanoTime() / 1_000_000_000d;
+            state.playedSeconds = 0;
+            state.segmentStartTime = now();
             emitSignal("ONSTARTED");
             notifyObserversStarted();
         } catch (Exception e) {
@@ -202,7 +212,8 @@ public record SoundVariable(
         if (state.sound != null) {
             state.sound.pause(state.soundId);
         }
-        state.pausedAt = TimeUtils.nanoTime() / 1_000_000_000d;
+        state.pausedAt = now();
+        closeSegment(state.pausedAt);
         state.paused = true;
         state.playing = false;
     }
@@ -212,9 +223,28 @@ public record SoundVariable(
         if (state.sound != null) {
             state.sound.resume(state.soundId);
         }
-        state.playStartTime += TimeUtils.nanoTime() / 1_000_000_000d - state.pausedAt;
+        state.segmentStartTime = now();
         state.paused = false;
         state.playing = true;
+    }
+
+    /**
+     * SETFREQ. The engine passes the value straight to
+     * {@code IDirectSoundBuffer::SetFrequency} and does no timing of its own:
+     * 0 means DSBFREQUENCY_ORIGINAL (the file's own rate), and a rate outside
+     * the DirectSound range fails there and leaves the buffer as it was.
+     * The rest of the recording plays at the new rate from where it is now.
+     */
+    public void setFrequency(int hz) {
+        int rate = hz == 0 ? state.sampleRate : hz;
+        if (rate < MIN_FREQUENCY || rate > MAX_FREQUENCY) return;
+        if (state.playing) {
+            closeSegment(now());
+        }
+        state.currentSampleRate = rate;
+        if (state.sound != null && state.soundId != -1) {
+            state.sound.setPitch(state.soundId, playbackPitch());
+        }
     }
 
     public void stop(boolean emitSignal) {
@@ -246,20 +276,48 @@ public record SoundVariable(
     }
 
     /**
-     * Marks the sound as stopped once its duration has elapsed. Fires nothing.
+     * Marks the sound as stopped once the whole recording has been played. Fires nothing.
+     * <p>
+     * The engine asks the DirectSound buffer whether it is still playing; libGDX
+     * cannot tell us that, so the position is counted from the time played at
+     * each rate.
      *
      * @return true if playback has just finished
      */
     public boolean pollFinished() {
-        if (state.playing && state.playStartTime > 0) {
-            double now = TimeUtils.nanoTime() / 1_000_000_000d;
-            float adjustedDuration = state.duration / ((float) state.currentSampleRate / state.sampleRate);
-            if (now - state.playStartTime >= adjustedDuration) {
+        if (state.playing && state.segmentStartTime > 0) {
+            if (playedSecondsAt(now()) >= state.duration) {
                 state.playing = false;
                 return true;
             }
         }
         return false;
+    }
+
+    private static double now() {
+        return TimeUtils.nanoTime() / 1_000_000_000d;
+    }
+
+    /** Seconds of the recording played by {@code now}, while playing. */
+    private double playedSecondsAt(double now) {
+        return state.playedSeconds + (now - state.segmentStartTime) * playbackPitch();
+    }
+
+    /** Counts the current segment as played; the next one starts at {@code now}. */
+    private void closeSegment(double now) {
+        state.playedSeconds = playedSecondsAt(now);
+        state.segmentStartTime = now;
+    }
+
+    /** The speed the audio backend really plays at, so the count follows what is heard. */
+    private float playbackPitch() {
+        if (state.sampleRate <= 0) return 1f;
+        float pitch = (float) state.currentSampleRate / state.sampleRate;
+        if (Gdx.app != null && Gdx.app.getType() == Application.ApplicationType.Android) {
+            // SoundPool.setRate clamps the rate to this range.
+            pitch = MathUtils.clamp(pitch, 0.5f, 2f);
+        }
+        return pitch;
     }
 
     /** Fires ONFINISHED and notifies playback observers. */
@@ -351,11 +409,7 @@ public record SoundVariable(
         })),
 
         Map.entry("SETFREQ", MethodSpec.of((self, args, ctx) -> {
-            SoundVariable snd = (SoundVariable) self;
-            snd.state.currentSampleRate = ArgumentHelper.getInt(args.get(0));
-            if (snd.state.sound != null && snd.state.soundId != -1) {
-                snd.state.sound.setPitch(snd.state.soundId, (float) snd.state.currentSampleRate / snd.state.sampleRate);
-            }
+            ((SoundVariable) self).setFrequency(ArgumentHelper.getInt(args.get(0)));
             return MethodResult.noReturn();
         })),
 
