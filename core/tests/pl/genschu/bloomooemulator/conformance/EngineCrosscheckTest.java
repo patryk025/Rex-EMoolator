@@ -398,7 +398,6 @@ class EngineCrosscheckTest {
         Map<String, String[]> initial = Map.of();
         String failure = null;
         int failedStep = -1;
-        Compatibility.install(profile);
         Path directory = null;
         // The engine clock moves only on TICK steps, as pikhost's does.
         long[] clock = {0};
@@ -409,6 +408,8 @@ class EngineCrosscheckTest {
                 directory = gameDirectory(files);
                 game = gameOn(directory, () -> clock[0]);
                 context.setGame(game);
+                // Only now: a Game installs the profile of its own GameEntry, and this one has none.
+                Compatibility.install(profile);
                 // Plain scripts are decoded with the platform charset, see ScriptDecypher.
                 new CNVParser().parse(new ByteArrayInputStream(cnv.getBytes(Charset.defaultCharset())), "crosscheck.cnv", context);
                 initial = stateOf(context, read);
@@ -440,6 +441,9 @@ class EngineCrosscheckTest {
                 if (!recorder.isActive()) {
                     throw new IllegalStateException("trace incomplete: " + recorder.failure());
                 }
+            }
+            if (!Compatibility.current().equals(profile)) {
+                throw new IllegalStateException("the replay ran as " + Compatibility.current() + ", not " + profile);
             }
             List<Set<String>> statements = statementsOf(trace);
             List<List<String>> api = new ArrayList<>();
