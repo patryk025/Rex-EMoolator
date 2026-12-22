@@ -22,8 +22,8 @@ python tools/crosscheck/compare.py core/build/reports/crosscheck ../rex-benchmar
 The comparison writes `changes.md` and `changes.json` beside the replay report.
 Each case and engine ID counts once, even when the interpreter groups several
 engines into one test. A previous PASS must still pass. Skipping or removing
-that pair also fails CI. A weaker PARTIAL or a drop from PARTIAL to FAIL
-produces a warning. A changed number of checks in a PARTIAL is listed separately.
+that pair also fails CI, and so does a PARTIAL that matches fewer state checks than
+before. Fewer matching return values only produce a warning. A changed number of checks in a PARTIAL is listed separately.
 
 The first successful crosscheck on a push to main creates
 `dev/crosscheck/baseline.json` and `history.json` on the benchmarks branch.

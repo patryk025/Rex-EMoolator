@@ -51,10 +51,18 @@ class CrosscheckTest(unittest.TestCase):
         for row in (None, verdict(["a"], "SKIPPED"), verdict(["a"], "FAIL", 0, 0)):
             self.assertEqual("Regressions", compare.classify(verdict(["a"], "PASS"), row))
 
+    def test_lost_state_is_a_regression_even_when_partial(self):
+        before = verdict(["a"], "PARTIAL", 2, 0)
+        self.assertEqual("Regressions", compare.classify(before, verdict(["a"], "PARTIAL", 1, 1)))
+        self.assertEqual("Regressions", compare.classify(before, verdict(["a"], "FAIL", 0, 0)))
+        self.assertEqual("Warnings", compare.classify(verdict(["a"], "PARTIAL", 2, 1), verdict(["a"], "PARTIAL", 2, 0)))
+        fewer = dict(verdict(["a"], "PARTIAL", 1, 0), stateChecks=1)
+        self.assertEqual("Changed coverage", compare.classify(before, fewer))
+
     def test_partial_changes_and_new_cases(self):
-        self.run_report([verdict(["a", "b", "c"], "PARTIAL", 1, 1)], "--publish", "abc")
+        self.run_report([verdict(["a", "b", "c"], "PARTIAL", 0, 1)], "--publish", "abc")
         with patch("builtins.print") as warning:
-            changes = self.run_report([verdict(["a"], "PARTIAL", 0, 1), verdict(["b"], "PARTIAL", 2, 1),
+            changes = self.run_report([verdict(["a"], "PARTIAL", 0, 0), verdict(["b"], "PARTIAL", 2, 1),
                                        verdict(["c"], "FAIL", 0, 0), verdict(["d"], "PASS")], "--publish", "def")
             warning.assert_called_once_with("::warning::2 weaker crosscheck results")
         self.assertEqual(len(changes["Warnings"]), 2)

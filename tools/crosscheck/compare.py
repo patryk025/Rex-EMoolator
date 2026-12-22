@@ -35,6 +35,10 @@ def classify(before, after):
         return "Regressions"
     if new == "PASS" and old != "PASS":
         return "Improvements"
+    # The unit tests these cases replaced asserted object state, so losing any of it fails
+    # too, although a method that returns too much keeps most cases PARTIAL.
+    if new != "SKIPPED" and before["stateChecks"] == after["stateChecks"] and after["stateMatched"] < before["stateMatched"]:
+        return "Regressions"
     if old != new:
         if old == "SKIPPED":
             return "New"
@@ -129,7 +133,7 @@ def main():
     if changes.get("Warnings"):
         print(f"::warning::{len(changes['Warnings'])} weaker crosscheck results")
     if changes.get("Regressions"):
-        raise SystemExit(f"{len(changes['Regressions'])} previously passing checks lost")
+        raise SystemExit(f"{len(changes['Regressions'])} case/engine pairs regressed")
     if args.publish and (not previous or previous["commit"] != args.publish):
         publish(args.directory, args.publish, current)
 
