@@ -780,12 +780,19 @@ template <int Size> static void runLine(const char *line, void **result)
         *result = ((void *(__cdecl *)(void *, void *, XStr<Size>))run)(g_scene, 0, str<Size>(line));
 }
 
+// From 7.2 on, a line that ends in @BREAK or @ONEBREAK (also inside a behaviour
+// it runs) returns -1 or -2 instead of an object, for its caller to stop at.
+static bool isObject(void *result)
+{
+    return result && result != (void *)-1 && result != (void *)-2;
+}
+
 static void commandRun(const char *line)
 {
     void *result;
     BY_STRING_SIZE(runLine, (line, &result));
     fputs("RES ", stdout);
-    if (result) putObject(result); else fputc('-', stdout);
+    if (isObject(result)) putObject(result); else fputc('-', stdout);
     fputc('\n', stdout);
 }
 
