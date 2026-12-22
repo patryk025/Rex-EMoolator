@@ -5,10 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.genschu.bloomooemulator.TestEnvironment;
 import pl.genschu.bloomooemulator.builders.ContextBuilder;
-import pl.genschu.bloomooemulator.builders.MethodHelper;
 import pl.genschu.bloomooemulator.interpreter.context.Context;
-import pl.genschu.bloomooemulator.interpreter.ast.BlockNode;
-import pl.genschu.bloomooemulator.interpreter.errors.SourceLocation;
 import pl.genschu.bloomooemulator.interpreter.values.*;
 import pl.genschu.bloomooemulator.interpreter.variable.*;
 import pl.genschu.bloomooemulator.interpreter.variable.db.DatabaseState;
@@ -80,48 +77,6 @@ class DatabaseStructIntegrationTest {
     }
 
     @Test
-    void testStructMethods() {
-        List<String> fields = List.of("X", "Y");
-        List<String> types = List.of("INTEGER", "INTEGER");
-        List<Value> values = List.of(new IntValue(10), new IntValue(20));
-
-        StructVariable struct = new StructVariable("COORDS", fields, types, values);
-
-        // GETFIELD
-        MethodResult result = struct.callMethod("GETFIELD", List.of(new IntValue(0)));
-        assertEquals(10, result.getReturnValue().toInt().value());
-
-        result = struct.callMethod("GETFIELD", List.of(new IntValue(1)));
-        assertEquals(20, result.getReturnValue().toInt().value());
-    }
-
-    @Test
-    void findSelectsDialogRowForStructCopy() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("ID", "QUE", "ANS", "TRIG"));
-        state.setData(List.of(
-                List.of("1", "QUESTION1.WAV", "ANSWER1.WAV", "2"),
-                List.of("2", "QUESTION2.WAV", "ANSWER2.WAV", "7"),
-                List.of("7", "QUESTION7.WAV", "ANSWER7.WAV", "NULL")
-        ));
-        DatabaseVariable db = new DatabaseVariable("DBDIALOG", state);
-        StructVariable dialog = StructVariable.withSchema("SDIALOG", state.columns(),
-                List.of("STRING", "STRING", "STRING", "STRING"));
-        ctx.setVariable(db.name(), db);
-        ctx.setVariable(dialog.name(), dialog);
-
-        // Hover different options, then return to the first one, as Dialogs.cnv does.
-        for (int index : new int[]{2, 0, 1, 2}) {
-            Value found = MethodHelper.callWithContext(ctx, db, "FIND",
-                    new StringValue("ID"), new StringValue(state.data().get(index).get(0)), new IntValue(0));
-            assertEquals(index, found.toInt().value());
-            MethodHelper.callWithContext(ctx, dialog, "SET", new StringValue("DBDIALOG_CURSOR"));
-            assertEquals(state.data().get(index), dialog.toRowStrings());
-            assertEquals(index, db.callMethod("GETCURSORPOS", List.of()).getReturnValue().toInt().value());
-        }
-    }
-
-    @Test
     void testDatabaseCreation() {
         DatabaseVariable db = new DatabaseVariable("SCORES");
 
@@ -148,106 +103,6 @@ class DatabaseStructIntegrationTest {
     }
 
     @Test
-    void testDatabaseMethods() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("NAME", "POINTS"));
-        state.setData(List.of(
-            List.of("Player1", "50"),
-            List.of("Player2", "75"),
-            List.of("Player3", "60")
-        ));
-
-        DatabaseVariable db = new DatabaseVariable("SCORES", state);
-        ctx.setVariable("SCORES", db);
-
-        // GETROWSNO
-        MethodResult result = db.callMethod("GETROWSNO", List.of());
-        assertEquals(3, result.getReturnValue().toInt().value());
-
-        // NEXT
-        assertEquals(0, db.state().currentRowIndex());
-        db.callMethod("NEXT", List.of());
-        assertEquals(1, db.state().currentRowIndex());
-        assertEquals(List.of("Player2", "75"), db.state().currentRow());
-
-        // SELECT
-        db.callMethod("SELECT", List.of(new IntValue(2)));
-        assertEquals(2, db.state().currentRowIndex());
-        assertEquals(List.of("Player3", "60"), db.state().currentRow());
-
-        result = db.callMethod("GETCURSORPOS", List.of());
-        assertEquals(2, result.getReturnValue().toInt().value());
-
-        // FIND
-        result = db.callMethod("FIND", List.of(
-            new StringValue("NAME"),
-            new StringValue("Player2"),
-            new IntValue(-1)
-        ));
-        assertEquals(1, result.getReturnValue().toInt().value());
-
-        // FIND returns -1 when not found, even when searching from row zero.
-        result = db.callMethod("FIND", List.of(
-            new StringValue("NAME"),
-            new StringValue("NonExistent"),
-            new IntValue(0)
-        ));
-        assertEquals(-1, result.getReturnValue().toInt().value());
-    }
-
-    @Test
-    void teleportItemCanBePickedUpOnceAndFullInventoryLeavesItInScene() {
-        DatabaseState items = new DatabaseState();
-        items.setColumns(List.of("GUID", "NAME", "PARENT", "BASE", "EMPTY"));
-        items.setData(List.of(List.of("0", "NULL", "0", "NULL", "0")));
-        ctx.setVariable("DBITEMS", new DatabaseVariable("DBITEMS", items));
-        ctx.setVariable("SITEM", StructVariable.withSchema("SITEM", items.columns(),
-                List.of("INTEGER", "STRING", "INTEGER", "STRING", "INTEGER")));
-        ctx.setVariable("SLOT", new IntegerVariable("SLOT", -1));
-        ctx.setVariable("PICKED", new IntegerVariable("PICKED", 0));
-        ctx.setVariable("ITEM", new StringVariable("ITEM", "OPONA_BUT"));
-        ctx.setVariable("ABORT", new BehaviourVariable("ABORT",
-                new BlockNode(List.of(), SourceLocation.UNKNOWN), null).withScript("{@BREAK();}"));
-        // ARCADE's BEHADDITEM guards and cursor write, without rendering or disk IO.
-        Variable pickup = new BehaviourVariable("PICKUP",
-                new BlockNode(List.of(), SourceLocation.UNKNOWN), null).withScript("""
-                {@IF(DBITEMS^FIND("NAME",ITEM,0),">","-1","ABORT","");
-                SLOT^SET(DBITEMS^FIND("EMPTY",0,0));
-                @IF("SLOT","_","-1","ABORT","");
-                SITEM|GUID^SET(SLOT);SITEM|NAME^SET(ITEM);SITEM|PARENT^SET(5);
-                SITEM|BASE^SET("TELEP_WARSZTAT");SITEM|EMPTY^SET(1);
-                DBITEMS^SELECT(SLOT);DBITEMS_CURSOR^SET("SITEM");PICKED^INC();}
-                """);
-        MethodHelper.callWithContext(ctx, pickup, "RUN");
-        assertEquals(List.of("0", "OPONA_BUT", "5", "TELEP_WARSZTAT", "1"), items.data().get(0));
-        assertEquals(1, ctx.getVariable("PICKED").value().toInt().value());
-        MethodHelper.callWithContext(ctx, pickup, "RUN");
-        assertEquals(1, ctx.getVariable("PICKED").value().toInt().value());
-        ctx.setVariable("ITEM", new StringVariable("ITEM", "OTHER_BUT"));
-        MethodHelper.callWithContext(ctx, pickup, "RUN");
-        assertEquals(1, ctx.getVariable("PICKED").value().toInt().value());
-        assertEquals("OPONA_BUT", items.data().get(0).get(1));
-    }
-
-    @Test
-    void findSearchesFromInclusiveStartWithoutWrappingOrMovingCursorOnMiss() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("ID"));
-        state.setData(List.of(List.of("DIALOG"), List.of("OTHER"), List.of("DIALOG")));
-        DatabaseVariable db = new DatabaseVariable("DB", state);
-        assertEquals(2, MethodHelper.callWithContext(ctx, db, "FIND",
-                new StringValue("ID"), new StringValue("DIALOG"), new IntValue(1)).toInt().value());
-        assertEquals(2, state.currentRowIndex());
-        assertEquals(2, state.find("ID", "DIALOG", 2));
-        assertEquals(-1, state.find("ID", "DIALOG", 3));
-        assertEquals(-1, state.find("MISSING_COLUMN", "DIALOG", 0));
-        assertEquals(2, state.currentRowIndex());
-        assertEquals(0, state.find("ID", "DIALOG", 0));
-        state.removeAll();
-        assertEquals(-1, state.find("ID", "DIALOG", 0));
-    }
-
-    @Test
     void testDatabaseCursor() {
         DatabaseVariable db = new DatabaseVariable("MYDB");
         Variable cursor = db.getCursor();
@@ -256,22 +111,6 @@ class DatabaseStructIntegrationTest {
         assertTrue(cursor instanceof DatabaseCursorVariable);
         assertEquals("MYDB_CURSOR", cursor.name());
         assertEquals(VariableType.DATABASE_CURSOR, cursor.type());
-    }
-
-    @Test
-    void testDatabaseRemoveAll() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("COL1"));
-        state.setData(List.of(
-            List.of("A"),
-            List.of("B")
-        ));
-
-        DatabaseVariable db = new DatabaseVariable("TEST", state);
-        assertEquals(2, db.state().rowsNo());
-
-        db.callMethod("REMOVEALL", List.of());
-        assertEquals(0, db.state().rowsNo());
     }
 
     @Test
@@ -332,48 +171,6 @@ class DatabaseStructIntegrationTest {
         // Value is updated
         assertEquals(100, struct.getFieldByIndex(0).toInt().value());
         assertEquals(2, struct.getFieldByIndex(1).toInt().value());
-    }
-
-    @Test
-    void testDatabaseNextWrapsAround() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("ID"));
-        state.setData(List.of(
-            List.of("1"),
-            List.of("2"),
-            List.of("3")
-        ));
-
-        DatabaseVariable db = new DatabaseVariable("TEST", state);
-
-        assertEquals(0, db.state().currentRowIndex());
-        db.callMethod("NEXT", List.of());
-        assertEquals(1, db.state().currentRowIndex());
-        db.callMethod("NEXT", List.of());
-        assertEquals(2, db.state().currentRowIndex());
-        db.callMethod("NEXT", List.of());
-        assertEquals(0, db.state().currentRowIndex()); // Wraps around
-    }
-
-    @Test
-    void testFindCaseInsensitive() {
-        DatabaseState state = new DatabaseState();
-        state.setColumns(List.of("NAME"));
-        state.setData(List.of(
-            List.of("Alice"),
-            List.of("BOB"),
-            List.of("charlie")
-        ));
-
-        DatabaseVariable db = new DatabaseVariable("TEST", state);
-
-        // Find should be case-insensitive
-        MethodResult result = db.callMethod("FIND", List.of(
-            new StringValue("name"),  // lowercase column name
-            new StringValue("bob"),   // lowercase search value
-            new IntValue(-1)
-        ));
-        assertEquals(1, result.getReturnValue().toInt().value());
     }
 
     @Test

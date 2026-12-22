@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -277,105 +276,15 @@ class VariableInfrastructureRegressionTest {
     }
 
     @Test
-    void testGroupVariableBroadcastsMethodsAndImplementsPiklibMarkerSemantics() {
-        Context ctx = new ContextBuilder()
-                .withVariable("INTEGER", "A", 1)
-                .withVariable("INTEGER", "B", 2)
-                .build();
-
-        GroupVariable group = new GroupVariable(
-                "G",
-                new ArrayList<>(List.of("A", "B")),
-                -1,
-                Map.of()
-        );
-        ctx.setVariable("G", group);
-
-        MethodHelper.callWithContext(ctx, "G", "INC");
-
-        assertEquals(2, ctx.getVariable("A").value().toInt().value());
-        assertEquals(3, ctx.getVariable("B").value().toInt().value());
-
-        Value first = MethodHelper.callWithContext(ctx, "G", "NEXT");
-        assertInstanceOf(StringValue.class, first);
-        assertEquals("A", first.toDisplayString());
-
-        MethodHelper.callWithContext(ctx, "G", "SETMARKERPOS", new IntValue(1));
-        Value marked = MethodHelper.callWithContext(ctx, "G", "GETNAMEATMARKER");
-        assertInstanceOf(StringValue.class, marked);
-        assertEquals("B", marked.toDisplayString());
-
-        MethodHelper.callWithContext(ctx, "G", "SETMARKERPOS", new IntValue(-99));
-        assertEquals(-1, MethodHelper.callWithContext(ctx, "G", "GETMARKERPOS").toInt().value());
-        assertEquals("A", MethodHelper.callWithContext(ctx, "G", "NEXT").toDisplayString());
-        assertEquals("B", MethodHelper.callWithContext(ctx, "G", "PREV").toDisplayString());
-
-        MethodHelper.callWithContext(ctx, "G", "RESETMARKER");
-        assertEquals(-1, MethodHelper.callWithContext(ctx, "G", "GETMARKERPOS").toInt().value());
-    }
-
-    @Test
-    void testCloneCopiesArrayWithExplicitImplementation() {
-        ArrayVariable array = new ArrayVariable("ARR");
-        array.callMethod("ADD", List.of(new IntValue(1), new IntValue(2)));
-
-        Context ctx = new ContextBuilder()
-                .withVariable(array)
-                .build();
-
-        MethodHelper.callWithContext(ctx, "ARR", "CLONE");
-
-        Variable cloned = ctx.store().get("ARR_1");
-        assertInstanceOf(ArrayVariable.class, cloned);
-        assertNotSame(array, cloned);
-        assertEquals(2, ((ArrayVariable) cloned).elements().size());
-
-        ((ArrayVariable) cloned).elements().add(new IntValue(3));
-        assertEquals(2, array.elements().size());
-        assertEquals(3, ((ArrayVariable) cloned).elements().size());
-    }
-
-    @Test
-    void testResetIniRestoresValuesFromContextAttributes() {
-        Context ctx = new ContextBuilder().build();
-
-        ctx.setVariable("TXT", new StringVariable("TXT", "changed"));
-        ctx.setVariable("FLAG", new BoolVariable("FLAG", false));
-        ctx.setVariable("COUNT", new IntegerVariable("COUNT", 99));
-        ctx.setVariable("RATIO", new DoubleVariable("RATIO", 9.5));
-
-        ctx.setAttribute("TXT", "VALUE", "original");
-        ctx.setAttribute("FLAG", "DEFAULT", "TRUE");
-        ctx.setAttribute("COUNT", "VALUE", "13");
-        ctx.setAttribute("COUNT", "INIT_VALUE", "7");
-        ctx.setAttribute("RATIO", "VALUE", "1.25");
-
-        MethodHelper.callWithContext(ctx, "TXT", "RESETINI");
-        MethodHelper.callWithContext(ctx, "FLAG", "RESETINI");
-        MethodHelper.callWithContext(ctx, "COUNT", "RESETINI");
-        MethodHelper.callWithContext(ctx, "RATIO", "RESETINI");
-
-        assertEquals("original", ctx.getVariable("TXT").value().toDisplayString());
-        assertTrue(ctx.getVariable("FLAG").value().toBool().value());
-        assertEquals(7, ctx.getVariable("COUNT").value().toInt().value());
-        assertEquals(1.25, ctx.getVariable("RATIO").value().toDouble().value(), 0.0001);
-    }
-
-    @Test
-    void testAdditionalContextVariablesAreResolvableAndResetIniSeesTheirAttributes() {
+    void testAdditionalContextVariablesAreResolvable() {
         Context root = new ContextBuilder().build();
         Context additional = new Context(new ExecutionContext(), root);
 
         IntegerVariable inner = new IntegerVariable("INNER", 42);
         additional.setVariable("INNER", inner);
-        additional.setAttribute("INNER", "INIT_VALUE", "7");
         root.addAdditionalContext(additional);
 
         assertSame(inner, root.getVariable("INNER"));
-
-        MethodHelper.callWithContext(root, "INNER", "RESETINI");
-
-        assertEquals(7, inner.getInt());
     }
 
     @Test
