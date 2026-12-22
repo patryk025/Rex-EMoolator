@@ -1,6 +1,6 @@
 # $N parameters of a behaviour, which the engine substitutes as text before the
 # body is parsed: as a target, a method name, a value, inside quotes and glued to
-# other text. From core/tests/.../tests/ParamSubstitutionTest.java and
+# other text. From the former ParamSubstitutionTest.java and
 # debug/scripttest/Wild_substitution.cnv.
 
 [defaults]
@@ -147,4 +147,35 @@ steps = [
     'WILD^RUN("VARNR","DEC")',
     'WILD^RUN("VARNR","MUL",2)',
     'WILD^RUN("VARNR","DIV",3)',
+]
+
+[[case]]
+id = "parameters.method-name.with-target"
+description = "A parameter in the method name is replaced only when the target has one too: compare parameters.method-name."
+cnv = '''
+OBJECT=VARNR
+VARNR:TYPE=INTEGER
+VARNR:VALUE=0
+
+OBJECT=RESULT
+RESULT:TYPE=STRING
+RESULT:VALUE=
+
+OBJECT=BOTH
+BOTH:TYPE=BEHAVIOUR
+BOTH:CODE={$1^$2(5);}
+
+OBJECT=PART_OF_TARGET
+PART_OF_TARGET:TYPE=BEHAVIOUR
+PART_OF_TARGET:CODE={VAR$1^$2(5);}
+
+OBJECT=METHOD_ONLY
+METHOD_ONLY:TYPE=BEHAVIOUR
+METHOD_ONLY:CODE={VARNR^$2(5);}
+'''
+steps = [
+    "PART_OF_TARGET^RUN(\"NR\",\"SET\")",
+    "VARNR^SET(0)",
+    "METHOD_ONLY^RUN(\"VARNR\",\"SET\")",
+    "BOTH^RUN(\"VARNR\",\"SET\")",
 ]

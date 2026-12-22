@@ -1,5 +1,5 @@
 # Whole behaviours returning a value: the scripts of debug/scripttest/Script_test.cnv,
-# also core/tests/.../tests/CodeParserTest.java. Each behaviour is its own case,
+# also the former CodeParserTest.java. Each behaviour is its own case,
 # run once; the case records what RUN returns. PIKLIB 6.1 has no @ commands.
 
 [defaults]

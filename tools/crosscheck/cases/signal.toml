@@ -1,0 +1,94 @@
+# ONBRUTALCHANGED and ONCHANGED of the plain variables. LOG gets b and c in the order they fire.
+
+[defaults]
+tags = ["signal"]
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=10
+N:ONBRUTALCHANGED={LOG^ADD("b");}
+N:ONCHANGED={LOG^ADD("c");}
+
+OBJECT=D
+D:TYPE=DOUBLE
+D:VALUE=10.5
+D:ONBRUTALCHANGED={LOG^ADD("b");}
+D:ONCHANGED={LOG^ADD("c");}
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=hello
+S:ONBRUTALCHANGED={LOG^ADD("b");}
+S:ONCHANGED={LOG^ADD("c");}
+
+OBJECT=F
+F:TYPE=BOOL
+F:VALUE=FALSE
+F:ONBRUTALCHANGED={LOG^ADD("b");}
+F:ONCHANGED={LOG^ADD("c");}
+
+OBJECT=Q
+Q:TYPE=INTEGER
+Q:VALUE=10
+Q:ONBRUTALCHANGED={LOG^ADD("b");}
+Q:ONCHANGED={LOG^ADD("c");}
+Q:ONBRUTALCHANGED^20={LOG^ADD("q");}
+
+OBJECT=T
+T:TYPE=BOOL
+T:VALUE=FALSE
+T:ONBRUTALCHANGED^TRUE={LOG^ADD("t");}
+'''
+
+[[case]]
+id = "signal.integer"
+steps = [
+    "N^SET(20)",
+    "N^SET(20)",
+    "N^ADD(5)",
+    "N^ADD(0)",
+    "N^INC()",
+    "N^DEC()",
+]
+
+[[case]]
+id = "signal.double"
+steps = [
+    "D^SET(20.5)",
+    "D^SET(20.5)",
+    "D^ADD(0)",
+]
+
+[[case]]
+id = "signal.string"
+steps = [
+    "S^SET(\"world\")",
+    "S^SET(\"world\")",
+    "S^ADD(\"x\")",
+    "S^ADD(\"\")",
+]
+
+[[case]]
+id = "signal.bool"
+steps = [
+    "F^SET(TRUE)",
+    "F^SET(TRUE)",
+    "F^SWITCH(FALSE,FALSE)",
+    "F^SWITCH(TRUE,FALSE)",
+]
+
+[[case]]
+id = "signal.value-handler"
+description = "ONBRUTALCHANGED^20 replaces the plain handler for that value."
+steps = [
+    "Q^SET(20)",
+    "Q^SET(20)",
+    "Q^SET(5)",
+    "T^SET(TRUE)",
+    "T^SET(FALSE)",
+]

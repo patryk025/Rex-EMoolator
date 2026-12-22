@@ -90,3 +90,35 @@ id = "class.instances-are-separate"
 description = "Two instances of one class keep their own fields, and an instance field does not touch the scene object of the same name."
 read = ["SCENEV", "V"]
 steps = ['COUNTER^NEW("I1")', 'COUNTER^NEW("I2")', "I1^SETV(1)", "I2^SETV(2)", "I1^GETV()", "I2^GETV()", "V^GET()"]
+
+[[case]]
+id = "class.delete-runs-destructor"
+description = "CONSTRUCTOR changes the field, DESTRUCTOR runs on DELETE."
+read = ["OBJ|VALUE", "FLAG"]
+files."common/classes/ENDS.CLASS" = '''
+OBJECT=VALUE
+VALUE:TYPE=INTEGER
+VALUE:VALUE=1
+
+OBJECT=CONSTRUCTOR
+CONSTRUCTOR:TYPE=BEHAVIOUR
+CONSTRUCTOR:CODE={VALUE^SET(5);}
+
+OBJECT=DESTRUCTOR
+DESTRUCTOR:TYPE=BEHAVIOUR
+DESTRUCTOR:CODE={FLAG^SET("deleted");}
+
+'''
+cnv = '''
+OBJECT=FLAG
+FLAG:TYPE=STRING
+FLAG:VALUE=
+
+OBJECT=MC
+MC:TYPE=CLASS
+MC:DEF=ENDS.CLASS
+'''
+steps = [
+    "MC^NEW(\"OBJ\")",
+    "MC^DELETE(\"OBJ\")",
+]

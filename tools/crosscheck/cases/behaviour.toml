@@ -161,3 +161,86 @@ steps = [
 [[case]]
 id = "behaviour.bool.switch"
 steps = ["FLIP^RUN()", "FLIP^RUN()", 'F^SET("TRUE")', 'F^SET(0)', 'F^SET(1)', 'F^SET("ABC")']
+
+[[case]]
+id = "behaviour.break.${b}"
+description = "@BREAK in a behaviour called from another one stops the caller too, whichever way it was called; on 6.1 and 7.1 it does nothing."
+read = ["N"]
+each.b = ["FROM_IF", "FROM_RUN", "TWO_LEVELS"]
+cnv = '''
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=0
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=
+
+OBJECT=ABORT
+ABORT:TYPE=BEHAVIOUR
+ABORT:CODE={@BREAK();}
+
+OBJECT=FROM_IF
+FROM_IF:TYPE=BEHAVIOUR
+FROM_IF:CODE={N^ADD(1);@IF("1","_","1","ABORT","");N^ADD(10);}
+
+OBJECT=FROM_RUN
+FROM_RUN:TYPE=BEHAVIOUR
+FROM_RUN:CODE={N^ADD(1);ABORT^RUN();N^ADD(10);}
+
+OBJECT=TWO_LEVELS
+TWO_LEVELS:TYPE=BEHAVIOUR
+TWO_LEVELS:CODE={FROM_RUN^RUN();N^ADD(100);}
+'''
+steps = [
+    "${b}^RUN()",
+    "N^ADD(1000)",
+]
+
+[[case]]
+id = "behaviour.runlooped.arguments"
+description = "$1 is the counter, $2 the step, $3 the first extra argument."
+read = ["S"]
+cnv = '''
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=0
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=
+
+OBJECT=LOOPED
+LOOPED:TYPE=BEHAVIOUR
+LOOPED:CODE={S^ADD("<");S^ADD("$1");S^ADD("-");S^ADD("$2");S^ADD("-");S^ADD("$3");S^ADD(">");}
+'''
+steps = [
+    "LOOPED^RUNLOOPED(0,3,1,7)",
+    "S^SET(\"\")",
+    "LOOPED^RUNLOOPED(0,6,2)",
+]
+
+[[case]]
+id = "behaviour.runlooped.nested-expression"
+description = "A quoted \"[10*$1]\" is evaluated with the $1 of the caller."
+read = ["S"]
+cnv = '''
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=0
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=
+
+OBJECT=INNER
+INNER:TYPE=BEHAVIOUR
+INNER:CODE={S^SET([S+"("+$1+","+$3+")"]);}
+
+OBJECT=OUTER
+OUTER:TYPE=BEHAVIOUR
+OUTER:CODE={INNER^RUNLOOPED(0,2,1,"[10*$1]");}
+'''
+steps = [
+    "OUTER^RUNLOOPED(0,2)",
+]

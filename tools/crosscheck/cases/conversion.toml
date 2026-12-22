@@ -1,0 +1,64 @@
+# SET with a variable of another type converts its value.
+
+[defaults]
+tags = ["conversion"]
+read = ["I", "D", "F", "S"]
+cnv = '''
+OBJECT=I
+I:TYPE=INTEGER
+I:VALUE=0
+
+OBJECT=D
+D:TYPE=DOUBLE
+D:VALUE=0
+
+OBJECT=F
+F:TYPE=BOOL
+F:VALUE=TRUE
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=
+
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=42
+
+OBJECT=ZERO
+ZERO:TYPE=INTEGER
+ZERO:VALUE=0
+
+OBJECT=T_FRACTION
+T_FRACTION:TYPE=STRING
+T_FRACTION:VALUE=123.45
+
+OBJECT=T_ROUNDS_UP
+T_ROUNDS_UP:TYPE=STRING
+T_ROUNDS_UP:VALUE=123.55
+
+OBJECT=T_TWO_DOTS
+T_TWO_DOTS:TYPE=STRING
+T_TWO_DOTS:VALUE=123.55.55
+
+OBJECT=T_EXPONENT
+T_EXPONENT:TYPE=STRING
+T_EXPONENT:VALUE=123.55e12
+'''
+
+[[case]]
+id = "conversion.from-integer"
+steps = [
+    "S^SET(N)",
+    "D^SET(N)",
+    "F^SET(N)",
+    "F^SET(ZERO)",
+]
+
+[[case]]
+id = "conversion.from-string.${t}"
+each.t = ["FRACTION", "ROUNDS_UP", "TWO_DOTS", "EXPONENT"]
+steps = [
+    "I^SET(T_${t})",
+    "D^SET(T_${t})",
+    "F^SET(T_${t})",
+]

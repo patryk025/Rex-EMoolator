@@ -1,5 +1,5 @@
 # ARRAY. Reading A prints its whole contents, so each step records the array; GET and
-# friends add the element's type. From core/tests/.../tests/ArrayTest.java and the calls
+# friends add the element's type. From the former ArrayTest.java and the calls
 # games make. Out-of-range steps stay in their own cases, as a crash ends a case.
 # Left out as they read past the list and depend on the heap: CHANGEAT, INSERTAT, ADDAT
 # and REMOVEAT at an index past the end, also on an empty array (mostly ignored, at

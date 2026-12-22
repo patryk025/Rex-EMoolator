@@ -1,6 +1,6 @@
 # DATABASE, STRUCT and the cursor: rows from a DTA file, read as games do it, with
 # ST^SET("DB_CURSOR") and then ST|FIELD or GETFIELD.
-# From core/tests/.../tests/DatabaseStructIntegrationTest.java.
+# From the former DatabaseStructIntegrationTest.java.
 
 [defaults]
 tags = ["database"]
@@ -118,3 +118,112 @@ id = "struct.getfield.past-the-end"
 read = ["OUT"]
 steps = ["ST^GETFIELD(7)"]
 
+[[case]]
+id = "database.find.moves-the-row"
+description = "FIND puts the cursor row on the match, but GETCURSORPOS keeps the old position and NEXT goes on from there."
+read = ["OUT", "NUM"]
+cnv = '''
+OBJECT=OUT
+OUT:TYPE=STRING
+OUT:VALUE=
+
+OBJECT=NUM
+NUM:TYPE=INTEGER
+NUM:VALUE=0
+
+OBJECT=ST
+ST:TYPE=STRUCT
+ST:FIELDS=ID<STRING>,VAL<INTEGER>,TEXT<STRING>
+
+OBJECT=DB
+DB:TYPE=DATABASE
+DB:MODEL=ST
+
+OBJECT=FINDROW
+FINDROW:TYPE=BEHAVIOUR
+FINDROW:CODE={DB^SELECT(0);NUM^SET(DB^FIND("ID","gamma",0));ST^SET("DB_CURSOR");OUT^ADD(ST|ID);OUT^ADD(DB^GETCURSORPOS());DB^NEXT();ST^SET("DB_CURSOR");OUT^ADD(ST|ID);}
+'''
+steps = [
+    "DB^LOAD(\"ROWS.DTA\")",
+    "FINDROW^RUN()",
+]
+
+[[case]]
+id = "database.cursor.write"
+description = "DB_CURSOR^SET(\"ST\") writes the struct into the current row."
+read = ["OUT", "NUM"]
+cnv = '''
+OBJECT=OUT
+OUT:TYPE=STRING
+OUT:VALUE=
+
+OBJECT=NUM
+NUM:TYPE=INTEGER
+NUM:VALUE=0
+
+OBJECT=ST
+ST:TYPE=STRUCT
+ST:FIELDS=ID<STRING>,VAL<INTEGER>,TEXT<STRING>
+
+OBJECT=DB
+DB:TYPE=DATABASE
+DB:MODEL=ST
+
+OBJECT=WRITEROW
+WRITEROW:TYPE=BEHAVIOUR
+WRITEROW:CODE={DB^SELECT(1);ST^SET("DB_CURSOR");ST|ID^SET("NEW");ST|VAL^SET(9);DB_CURSOR^SET("ST");DB^SELECT(0);ST^SET("DB_CURSOR");OUT^ADD(ST|ID);DB^SELECT(1);ST^SET("DB_CURSOR");OUT^ADD(ST|ID);NUM^SET(ST|VAL);}
+'''
+steps = [
+    "DB^LOAD(\"ROWS.DTA\")",
+    "WRITEROW^RUN()",
+]
+
+[[case]]
+id = "database.inventory-pickup"
+description = "The guards and the cursor write of ARCADE's BEHADDITEM: an item is picked up once, and a full inventory takes no more."
+read = ["PICKED", "SLOT", "OUT"]
+files."ITEMS.DTA" = '''
+0|NULL|0|NULL|0
+'''
+cnv = '''
+OBJECT=SITEM
+SITEM:TYPE=STRUCT
+SITEM:FIELDS=GUID<INTEGER>,NAME<STRING>,PARENT<INTEGER>,BASE<STRING>,EMPTY<INTEGER>
+
+OBJECT=DBITEMS
+DBITEMS:TYPE=DATABASE
+DBITEMS:MODEL=SITEM
+
+OBJECT=SLOT
+SLOT:TYPE=INTEGER
+SLOT:VALUE=-1
+
+OBJECT=PICKED
+PICKED:TYPE=INTEGER
+PICKED:VALUE=0
+
+OBJECT=ITEM
+ITEM:TYPE=STRING
+ITEM:VALUE=OPONA_BUT
+
+OBJECT=OUT
+OUT:TYPE=STRING
+OUT:VALUE=
+
+OBJECT=ABORT
+ABORT:TYPE=BEHAVIOUR
+ABORT:CODE={@BREAK();}
+
+OBJECT=PICKUP
+PICKUP:TYPE=BEHAVIOUR
+PICKUP:CODE={@IF(DBITEMS^FIND("NAME",ITEM,0),">","-1","ABORT","");SLOT^SET(DBITEMS^FIND("EMPTY",0,0));@IF("SLOT","_","-1","ABORT","");SITEM|GUID^SET(SLOT);SITEM|NAME^SET(ITEM);SITEM|PARENT^SET(5);SITEM|BASE^SET("TELEP_WARSZTAT");SITEM|EMPTY^SET(1);DBITEMS^SELECT(SLOT);DBITEMS_CURSOR^SET("SITEM");PICKED^INC();}
+'''
+steps = [
+    "DBITEMS^LOAD(\"ITEMS.DTA\")",
+    "PICKUP^RUN()",
+    "PICKUP^RUN()",
+    "ITEM^SET(\"OTHER_BUT\")",
+    "PICKUP^RUN()",
+    "SITEM^SET(\"DBITEMS_CURSOR\")",
+    "OUT^SET(SITEM|NAME)",
+]

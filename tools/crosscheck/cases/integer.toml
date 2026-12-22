@@ -91,7 +91,7 @@ steps = ['A^SET("42")', 'A^SET("12ABC")', 'A^SET("ABC")', 'A^SET("")', 'A^SET(" 
 id = "integer.add.string-argument"
 steps = ['A^ADD("3")', 'A^ADD("X")']
 
-# The vectors of core/tests/.../tests/IntegerTest.java (EXPECTED_RESULTS): every
+# The vectors of the former IntegerTest.java (EXPECTED_RESULTS): every
 # method once per value, SET first so each call starts from that value.
 
 [[case]]

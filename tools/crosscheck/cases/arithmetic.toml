@@ -1,5 +1,5 @@
 # [left op right] for every pair of STRING/INTEGER/DOUBLE/BOOL, on the four value
-# sets of core/tests/.../tests/ArithmeticTest.java (object L<set><type> on the left,
+# sets of the former ArithmeticTest.java (object L<set><type> on the left,
 # R<set><type> on the right). The result goes through STRING^SET, whose text still
 # tells the types apart; a bare [expression] line takes every engine down.
 #

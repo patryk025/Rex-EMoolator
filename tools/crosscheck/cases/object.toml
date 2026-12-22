@@ -166,3 +166,32 @@ steps = ['N^ADDBEHAVIOUR("ONSIGNAL$SET","BUMP")', 'N^ADDBEHAVIOUR("ONSIGNAL","BU
 id = "object.addtoarray"
 read = ["A", "N"]
 steps = ['N^ADDTOARRAY("A")', "N^SET(9)"]
+
+[[case]]
+id = "object.addbehaviour.with-argument"
+description = "A third argument. No game passes one."
+steps = [
+    "N^ADDBEHAVIOUR(\"ONCHANGED\",\"BUMP\",\"5\")",
+    "N^SET(1)",
+]
+
+[[case]]
+id = "object.resetini.no-toini"
+description = "RESETINI does nothing for a variable without TOINI=TRUE. pikhost has no INI for one that has it."
+read = ["N", "S"]
+cnv = '''
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=13
+N:DEFAULT=7
+
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=text
+'''
+steps = [
+    "N^SET(99)",
+    "N^RESETINI()",
+    "S^SET(\"ch\")",
+    "S^RESETINI()",
+]

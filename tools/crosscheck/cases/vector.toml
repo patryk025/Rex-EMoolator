@@ -1,0 +1,114 @@
+# VECTOR. Another vector is passed by name from behaviour code: as a bare step argument it
+# reaches the engine in another form and ADD and REFLECT fail.
+
+[defaults]
+tags = ["vector"]
+read = ["A", "B"]
+cnv = '''
+OBJECT=V
+V:TYPE=VECTOR
+V:SIZE=2
+
+OBJECT=W
+W:TYPE=VECTOR
+W:SIZE=2
+
+OBJECT=R
+R:TYPE=VECTOR
+R:SIZE=2
+
+OBJECT=A
+A:TYPE=DOUBLE
+A:VALUE=0
+
+OBJECT=B
+B:TYPE=DOUBLE
+B:VALUE=0
+
+OBJECT=READV
+READV:TYPE=BEHAVIOUR
+READV:CODE={A^SET(V^GET(0));B^SET(V^GET(1));}
+
+OBJECT=ADDW
+ADDW:TYPE=BEHAVIOUR
+ADDW:CODE={V^ADD(W);A^SET(V^GET(0));B^SET(V^GET(1));}
+
+OBJECT=REFLECTW
+REFLECTW:TYPE=BEHAVIOUR
+REFLECTW:CODE={V^REFLECT(W,R);A^SET(R^GET(0));B^SET(R^GET(1));}
+'''
+
+[[case]]
+id = "vector.assign-and-get"
+steps = [
+    "V^ASSIGN(3.0,4.0)",
+    "V^GET(0)",
+    "V^GET(1)",
+    "V^ASSIGN(-7.5,12.25)",
+    "READV^RUN()",
+    "V^ASSIGN(0.0,0.0)",
+    "READV^RUN()",
+]
+
+[[case]]
+id = "vector.add"
+steps = [
+    "V^ASSIGN(2.0,2.0)",
+    "W^ASSIGN(1.0,-3.0)",
+    "ADDW^RUN()",
+    "V^ASSIGN(-5.0,0.0)",
+    "W^ASSIGN(5.0,5.0)",
+    "ADDW^RUN()",
+]
+
+[[case]]
+id = "vector.mul"
+steps = [
+    "V^ASSIGN(-1.5,4.0)",
+    "V^MUL(2.0)",
+    "READV^RUN()",
+    "V^MUL(-1.0)",
+    "READV^RUN()",
+    "V^MUL(0.0)",
+    "READV^RUN()",
+]
+
+[[case]]
+id = "vector.len"
+steps = [
+    "V^ASSIGN(3.0,4.0)",
+    "V^LEN()",
+    "V^ASSIGN(1.0,1.0)",
+    "V^LEN()",
+    "V^ASSIGN(0.0,0.0)",
+    "V^LEN()",
+]
+
+[[case]]
+id = "vector.normalize"
+steps = [
+    "V^ASSIGN(3.0,4.0)",
+    "V^NORMALIZE()",
+    "READV^RUN()",
+    "V^ASSIGN(0.0,5.0)",
+    "V^NORMALIZE()",
+    "READV^RUN()",
+    "V^ASSIGN(0.001,-0.001)",
+    "V^NORMALIZE()",
+    "READV^RUN()",
+]
+
+[[case]]
+id = "vector.reflect"
+description = "REFLECT(normal, result)."
+steps = [
+    "V^ASSIGN(1.0,-1.0)",
+    "W^ASSIGN(0.0,1.0)",
+    "REFLECTW^RUN()",
+    "V^ASSIGN(1.0,2.0)",
+    "W^ASSIGN(1.0,0.0)",
+    "REFLECTW^RUN()",
+    "V^ASSIGN(2.0,2.0)",
+    "W^ASSIGN(0.70711,0.70711)",
+    "REFLECTW^RUN()",
+]

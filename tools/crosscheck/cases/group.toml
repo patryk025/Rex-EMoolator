@@ -1,0 +1,48 @@
+# GROUP: a method it lacks goes to every member; the marker walks the members.
+
+[defaults]
+tags = ["group"]
+read = ["A", "B"]
+cnv = '''
+OBJECT=A
+A:TYPE=INTEGER
+A:VALUE=1
+
+OBJECT=B
+B:TYPE=INTEGER
+B:VALUE=2
+
+OBJECT=G
+G:TYPE=GROUP
+'''
+
+[[case]]
+id = "group.broadcast"
+steps = [
+    "G^ADD(\"A\",\"B\")",
+    "G^INC()",
+    "G^SET(9)",
+]
+
+[[case]]
+id = "group.marker"
+steps = [
+    "G^ADD(\"A\",\"B\")",
+    "G^NEXT()",
+    "G^SETMARKERPOS(1)",
+    "G^GETMARKERPOS()",
+    "G^SETMARKERPOS(-99)",
+    "G^GETMARKERPOS()",
+    "G^NEXT()",
+    "G^PREV()",
+    "G^RESETMARKER()",
+    "G^GETMARKERPOS()",
+]
+
+[[case]]
+id = "group.marker.name"
+steps = [
+    "G^ADD(\"A\",\"B\")",
+    "G^SETMARKERPOS(1)",
+    "G^GETNAMEATMARKER()",
+]

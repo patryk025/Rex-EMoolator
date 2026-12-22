@@ -1,6 +1,6 @@
 # Compound @IF conditions: precedence of && and ||, short-circuiting, arithmetic
 # with and without brackets, comparisons, calls and their order, and '?' (type
-# test). Taken from core/tests/.../tests/IfConditionTest.java. Each condition is
+# test). Taken from the former IfConditionTest.java. Each condition is
 # a behaviour returning "TRUE" or "FALSE"; T, F and the counter behaviour leave
 # a trace in TEST_RESULTS, so the order of evaluation shows in the state.
 #
@@ -174,3 +174,39 @@ steps = ["${b}^RUN()"]
 id = "condition.return-inside-branch"
 description = "The form IfConditionTest uses: @RETURN inside an inline @IF branch. The value leaves the behaviour. Recorded as a crash until 2026-11-15: ~CMC_Behaviour takes the temporary branch behaviour off the timer of the scene's window, which pikhost had none of (see tools/pikhost/TODO.md, item 3)."
 steps = ["RETURN_INSIDE_BRANCH^RUN()"]
+
+[[case]]
+id = "condition.check-handlers"
+description = "CHECK(TRUE) runs ONRUNTIMESUCCESS or ONRUNTIMEFAILED, CHECK(FALSE) neither."
+read = ["S"]
+cnv = '''
+OBJECT=S
+S:TYPE=STRING
+S:VALUE=
+
+OBJECT=NOTE
+NOTE:TYPE=BEHAVIOUR
+NOTE:CODE={S^SET($1);}
+
+OBJECT=C_TRUE
+C_TRUE:TYPE=CONDITION
+C_TRUE:OPERAND1=1
+C_TRUE:OPERATOR=EQUAL
+C_TRUE:OPERAND2=1
+C_TRUE:ONRUNTIMESUCCESS=NOTE("YES","X")
+C_TRUE:ONRUNTIMEFAILED=NOTE("NO","X")
+
+OBJECT=C_FALSE
+C_FALSE:TYPE=CONDITION
+C_FALSE:OPERAND1=1
+C_FALSE:OPERATOR=EQUAL
+C_FALSE:OPERAND2=2
+C_FALSE:ONRUNTIMESUCCESS=NOTE("YES","X")
+C_FALSE:ONRUNTIMEFAILED=NOTE("NO","X")
+'''
+steps = [
+    "C_TRUE^CHECK(TRUE)",
+    "C_FALSE^CHECK(TRUE)",
+    "S^SET(\"-\")",
+    "C_TRUE^CHECK(FALSE)",
+]

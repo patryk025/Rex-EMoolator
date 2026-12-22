@@ -30,3 +30,40 @@ steps = ['M^SET(1,1,"X")', "M^SAFEGET(1,1)", "M^SAFEGET(9,9)"]
 [[case]]
 id = "multiarray.save-and-load"
 steps = ['M^SET(1,1,"X")', "M^SET(0,1,5)", 'M^SAVE("M.MAT")', 'M2^LOAD("M.MAT")', "M2^GET(1,1)", "M2^GET(0,1)"]
+
+[[case]]
+id = "multiarray.three-dimensions"
+cnv = '''
+OBJECT=M
+M:TYPE=MULTIARRAY
+M:DIMENSIONS=3
+'''
+steps = [
+    "M^SET(0,0,0,\"corner\")",
+    "M^SET(1,2,3,42)",
+    "M^GET(0,0,0)",
+    "M^GET(1,2,3)",
+    "M^GET(3,2,1)",
+]
+
+[[case]]
+id = "multiarray.no-dimensions"
+description = "Without DIMENSIONS there is no storage to write to."
+cnv = '''
+OBJECT=M
+M:TYPE=MULTIARRAY
+'''
+steps = [
+    "M^SET(0,1,\"LP\")",
+    "M^GET(0,1)",
+]
+
+[[case]]
+id = "multiarray.overwrite-and-far-corner"
+steps = [
+    "M^SET(1,1,\"old\")",
+    "M^SET(1,1,\"new\")",
+    "M^GET(1,1)",
+    "M^SET(15,15,150)",
+    "M^GET(15,15)",
+]

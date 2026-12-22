@@ -138,3 +138,45 @@ T:TYPE=TIMER
 T:ONTICK={V^INC();}
 '''
 steps = ["TICK 100", "T^SETELAPSE(100)", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "timer.zero-elapse"
+description = "ELAPSE=0 fires once a frame."
+read = ["V"]
+cnv = '''
+OBJECT=V
+V:TYPE=INTEGER
+V:VALUE=0
+
+OBJECT=T
+T:TYPE=TIMER
+T:ELAPSE=0
+T:ONTICK={V^ADD(1);}
+'''
+steps = [
+    "TICK 0",
+    "TICK 0",
+    "TICK 5",
+]
+
+[[case]]
+id = "timer.enable-in-last-tick"
+description = "ENABLE in the handler of the last tick starts a limited timer over."
+read = ["V"]
+cnv = '''
+OBJECT=V
+V:TYPE=INTEGER
+V:VALUE=0
+
+OBJECT=T
+T:TYPE=TIMER
+T:ELAPSE=10
+T:TICKS=1
+T:ONTICK^1={V^ADD(1);T^ENABLE();}
+'''
+steps = [
+    "TICK 10",
+    "T^GETTICKS()",
+    "TICK 10",
+    "TICK 10",
+]
