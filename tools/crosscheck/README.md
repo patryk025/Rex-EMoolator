@@ -5,6 +5,11 @@ to replay the recorded engines. The Gradle task writes grouped verdicts to
 `core/build/reports/crosscheck/summary.md` and `summary.json`.
 Add `-PcrosscheckStrict` to fail on every PARTIAL or FAIL.
 
+The task also writes `steps.json`: how every step compared and which script API the
+emulator ran in it. The Atlas (Aidem-Media-DLL-Analysis, `ams.tracker --crosscheck`)
+joins it to the methods found in the DLLs by SHA-256, to show which ones are tested
+and which differ, per engine family.
+
 To apply the same regression check as CI, use a separate checkout of the
 results branch. From the repository root, run
 

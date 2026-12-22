@@ -8,6 +8,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "2679920b3735624d746fdf24d7bb507a23b31a08",
+   "sha256": "be1e6c7c15b8bbac78a637fa992860d378ef922020ee78ac0e6102a0cacb100a",
    "games": [
     "Reksio i Wehikuł Czasu"
    ]
@@ -17,6 +18,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "3be911183e59fec67a388654e1a68b77c00bdf15",
+   "sha256": "346efaeb9c9c098525d8d982aa420bb0a24b64c394bc3f2c71d85f89e607062d",
    "games": [
     "Reksio i Kapitan Nemo"
    ]
@@ -26,6 +28,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "788ab0406ab4390ed4cea8059bdaf10d42c5df3f",
+   "sha256": "848761c5e9fa2bd5345cfff33b96d3194dd3cbe5dfce297f722b143c50aa7a5f",
    "games": [
     "Bolek i Lolek - Alfabet i Nauka Czytania"
    ]
@@ -35,6 +38,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "9ac8ebbe0cc230316f897510dfeeb7a0d2c7691c",
+   "sha256": "d5ec62c16ee4ae84486e2076864a6b1e52aaaed311eb65b3a1847701a583b501",
    "games": [
     "Bolek i Lolek - Kraina Wyobraźni moje pierwsze studio plastyczne",
     "Bolek i Lolek. Moje pierwsze literki"
@@ -45,6 +49,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "d63a5fb575f9bdcebd85529bdad383f700c92cb8",
+   "sha256": "a0060b283fccd1ffbe5dc49a947eb856540aa3db155f96d44afb0e4f97e9de6e",
    "games": [
     "Roszpunka RU"
    ]
@@ -54,6 +59,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOD.DLL",
    "sha1": "fb9a2b81d685f7c9b03da30644d990603d4f7a70",
+   "sha256": "1115d93c71fdc359bd5a28919bce18e26178accae5ce80e2dedc5aa14592bfdf",
    "games": [
     "Reksio i Kretes w akcji"
    ]
@@ -63,6 +69,7 @@
    "variant": "BLOOMOO",
    "file": "BLOOMOOW.DLL",
    "sha1": "f5b6842faf887e53f44c09bec4b5b816046afddd",
+   "sha256": "41249638fbb62c7a3cc2785ae7d6a4a736ad52c9cc7d9709a7067b52ede07b69",
    "games": [
     "Bolek i Lolek - Język niemiecki dla najmłodszych PL"
    ]
@@ -72,6 +79,7 @@
    "variant": "PIKLIB_6_1",
    "file": "PIKLIB61.DLL",
    "sha1": "3bb31de8b45fa745a002cd7dc99cbac142ba27e4",
+   "sha256": "a02d2faa5b203e6c0008842f851d75a50a0f54a61b03c291feffe1b9a9051fe3",
    "games": [
     "Reksio i Skarb Piratów [piklib61]"
    ]
@@ -81,6 +89,7 @@
    "variant": "PIKLIB_6_1",
    "file": "PIKLIB61.DLL",
    "sha1": "715272459e13bd77749b2634356b3f3b8a86015e",
+   "sha256": "694ce89d3030dc81b136cef2667fcd853e3f28ebe91d82ff0850e94a1935fbcb",
    "games": [
     "Reksio i Skarb Piratów [piklib61]"
    ]
@@ -90,6 +99,7 @@
    "variant": "PIKLIB_6_1",
    "file": "PIKLIB61.DLL",
    "sha1": "91b0330a11abef59d1b3a97b9754c56d80aee40e",
+   "sha256": "44913173dd58411c8e20aed51276989fc41a7aa63f7a20f03701f6275aab420e",
    "games": [
     "Aladyn"
    ]
@@ -99,6 +109,7 @@
    "variant": "PIKLIB_6_1",
    "file": "PIKLIB61.DLL",
    "sha1": "9de20dceea689445d32972c965d2df47a0c8444c",
+   "sha256": "e8a86390bcfabf29e8ca9d80e95df501988275aa0f170acb34081c19204dc58e",
    "games": [
     "Piotruś Pan PL"
    ]
@@ -108,6 +119,7 @@
    "variant": "PIKLIB_6_1",
    "file": "PIKLIB61.DLL",
    "sha1": "c0f83acd825b2d0e06486d3665e09bce2ed43ca6",
+   "sha256": "39bb96560cd7e08dfb9aaaf0a31a390bfcc2311d1190e088b1b46e1a006dd33d",
    "games": [
     "Pinokio"
    ]
@@ -117,6 +129,7 @@
    "variant": "PIKLIB_7_1",
    "file": "PIKLIB71.DLL",
    "sha1": "128b235b6d9466a27e8a6ead2de20d98020222c8",
+   "sha256": "b213bb58e4ce2806d40786f79a62e658ca190dc4d997653fa2a6706493fa4bb8",
    "games": [
     "Reksio i UFO [piklib71]"
    ]
@@ -126,6 +139,7 @@
    "variant": "PIKLIB_7_1",
    "file": "PIKLIB71.DLL",
    "sha1": "27c2b7699f0159c7757bdfc5253b609b3f9d9b76",
+   "sha256": "ff6b4fad38684cc44a672b0475d7d5ade34c8e91e76dd3d330d6121d3847a367",
    "games": [
     "Reksio i Skarb Piratów [piklib71]"
    ]
@@ -135,6 +149,7 @@
    "variant": "PIKLIB_7_2",
    "file": "PIKLIB72.DLL",
    "sha1": "549b6851b2c9bb326a7b4452194c81c3df91204e",
+   "sha256": "f83c0c553d3a16ed3dc14b8358e9a7ad5464dc46caecc032c371b9f5a0c90c73",
    "games": [
     "Szkoła Koziołka Matołka [piklib72]"
    ]
@@ -144,6 +159,7 @@
    "variant": "PIKLIB_7_2",
    "file": "PIKLIB72.DLL",
    "sha1": "923a103d5b05af895deaed6989d62a73d67174ad",
+   "sha256": "7d64081b57fb645e3fb7fef823baed4ae193a5e0e1848e451bf069ccf28aa2c7",
    "games": [
     "Reksio i Ortografia"
    ]
@@ -153,6 +169,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "0967908f2df1079415b02c60f567b5c2ac665473",
+   "sha256": "a6fae72f648895829e115a7a49c31165f57264705074fec5742c34c651cf5882",
    "games": [
     "Tezeusz i Nić Ariadny"
    ]
@@ -162,6 +179,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "2c1705410e7a34d5492857b171d80c904e867225",
+   "sha256": "d6968a236288270e90604f5d401244d57ca0882c1405fcf0867dcd3b3e0d64c9",
    "games": [
     "doktor dolittle i sindbad"
    ]
@@ -171,6 +189,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "33cfd6523c0445f549e989739c58e8aa10329a87",
+   "sha256": "94b4c2ed80953028a4cb6ead67a72ed3059bfe2c59809492d758791f51ac2f61",
    "games": [
     "Przedszkole Reksia"
    ]
@@ -180,6 +199,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "42d6a0c7fdf2250b65f7e5a934e19a8cbfc8c848",
+   "sha256": "6da6954eddead85d1ea2862bab2aeca13bdc44997766157bc7be2569819239f6",
    "games": [
     "Bolek i Lolek - Olimpiada Letnia"
    ]
@@ -189,6 +209,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "5f6cbb33576d4f5493f141ddee70cd108ea0f9d5",
+   "sha256": "a5dea135d4ce909abedd3b7623dc1e7390f578f5242799c66b266257a04de86b",
    "games": [
     "Reksio i Ufo"
    ]
@@ -198,6 +219,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "7b7ef02ea2463dbb92e57395bd915b7dbf631ef9",
+   "sha256": "0b91f4ce57d0c1274e213d83440be76868524441b4c6bec26d9b07ca25dd6e87",
    "games": [
     "Wesołe Przedszkole Koziołka Matołka PL"
    ]
@@ -207,6 +229,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "87c5ca97f599b6b793ae299a6acd8f70cf4db640",
+   "sha256": "fc77764002f4b2e883227a16e566fabf613df24871db8e6e6d1f71b7eedbd732",
    "games": [
     "Reksio i Skarb Piratów"
    ]
@@ -216,6 +239,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "92d602bbea05cbda48b39dc69c90d0980bb563a0",
+   "sha256": "f21e0b6ff7c0110e4610c9cf93966a1d75b1b5155f7a2330cef1c742930da8ff",
    "games": [
     "Reksio_I_Czarodzieje1.0"
    ]
@@ -225,6 +249,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "a70f97e970c6301166e90e8872f499da59961464",
+   "sha256": "ec833739ba267aa137d5f69144ee73711e57710af4ffdb8cd9403dc016f7cf40",
    "games": [
     "Reksio i Czarodzieje"
    ]
@@ -234,6 +259,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "bd761ca745b1ce2d567dfe0c813ca940b9709952",
+   "sha256": "06aa33cef137a0902f5cd9db7c6549c1d4594bba2e1d06af4531e9ed29bd0e57",
    "games": [
     "Robin Hood PL"
    ],
@@ -244,6 +270,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "c0d85c50e3dcaa04f110883c3dde2d0d58e81bd3",
+   "sha256": "987d69fad1021e02ce9637a873da87145b1db997f191f6aabfb8f66405dc77a1",
    "games": [
     "Wesołe Przedszkole Bolka i Lolka PL"
    ]
@@ -253,6 +280,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "c32b439b721728a1f777debc58fb15d2d07d56e0",
+   "sha256": "2b5475edfb3f8ce9df0b20f6dda143622b4b206678915cb1ebcf093327b91a9e",
    "games": [
     "Księga Dżungli PL"
    ],
@@ -263,6 +291,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "d1cc807bcbe5a478cbec49ca795c2a8ea63d0b67",
+   "sha256": "d9cf5a3896c9941348d1246e4830096b192f1f0e107b1d7b1e2d73840c0204a2",
    "games": [
     "Wyprawa po Złote Runo"
    ]
@@ -272,6 +301,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "d3819a92b84b179993f3a7a3956159d834f7b9e8",
+   "sha256": "90b61f1f8d10532fd8f7fc976aa56ffbf2d2e9b7c23006fb0770f951fc10f198",
    "games": [
     "Bolek i Lolek Zwariowana olimpiada PL"
    ]
@@ -281,6 +311,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "d6509a132e2ada0b460387ea0f522aafd1ad115a",
+   "sha256": "d55caf201190d20275db6c26e014664f3b8f65c5fb6bbd2cc81d03aaa3037977",
    "games": [
     "Alibaba, Robinson Crusoe PL"
    ]
@@ -290,6 +321,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "e80093de96363524a209bbb80901458d9d524925",
+   "sha256": "a7fbfc4600c3f897fc58d8c8d1626ef43de5c9f0742dfcc89d5b865f5b163f91",
    "games": [
     "Alibaba, Robinson Crusoe PL",
     "Herkules, Odyseusz PL"
@@ -300,6 +332,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "f01db0dd5a0d91e9e3d8eec5c9435db977d83475",
+   "sha256": "1c0f2b7f508c1ccb0bcbe159ab797dec60b78939e8f9faf8d0c3ef81cf168009",
    "games": [
     "doktor dolittle i sindbad"
    ]
@@ -309,6 +342,7 @@
    "variant": "PIKLIB_8",
    "file": "PIKLIB8.DLL",
    "sha1": "f95af58f4d8ae662295873d0f2107926f7d69b0e",
+   "sha256": "f6bb9e5fcdd0fe5dfff3885ca4c713f1c99d0559d614a78cc0d7bbc22923c5d6",
    "games": [
     "Bolek I Lolek Angielski Dla Dzieci"
    ],

@@ -1,5 +1,8 @@
 package pl.genschu.bloomooemulator.conformance;
 
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.ApplicationLogger;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
@@ -15,8 +18,16 @@ import pl.genschu.bloomooemulator.engine.compatibility.CompatibilityProfile;
 import pl.genschu.bloomooemulator.engine.compatibility.EngineVariant;
 import pl.genschu.bloomooemulator.engine.filesystem.LocalFileSystem;
 import pl.genschu.bloomooemulator.engine.time.LegacyClock;
+import pl.genschu.bloomooemulator.engine.trace.TraceRecorder;
 import pl.genschu.bloomooemulator.interpreter.ast.ASTNode;
+import pl.genschu.bloomooemulator.interpreter.ast.ArithmeticNode;
 import pl.genschu.bloomooemulator.interpreter.ast.BlockNode;
+import pl.genschu.bloomooemulator.interpreter.ast.ComparisonNode;
+import pl.genschu.bloomooemulator.interpreter.ast.ConvNode;
+import pl.genschu.bloomooemulator.interpreter.ast.LogicalNode;
+import pl.genschu.bloomooemulator.interpreter.ast.MethodCallNode;
+import pl.genschu.bloomooemulator.interpreter.ast.PointerDerefNode;
+import pl.genschu.bloomooemulator.interpreter.ast.VarDefNode;
 import pl.genschu.bloomooemulator.interpreter.context.Context;
 import pl.genschu.bloomooemulator.interpreter.parser.CodeParser;
 import pl.genschu.bloomooemulator.interpreter.runtime.ASTInterpreter;
@@ -37,11 +48,13 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -61,7 +74,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * <p>Each dynamic test covers one case on a group of engines that recorded identical
  * results and share a compatibility profile. The outcome is PASS (every check matched),
  * PARTIAL, FAIL (nothing matched) or SKIPPED (the engine left nothing to compare).
- * A summary of all outcomes is written to {@code build/reports/crosscheck/}.</p>
+ * A summary of all outcomes is written to {@code build/reports/crosscheck/}, along with
+ * {@code steps.json}: which script API every step exercised and how that step compared.</p>
  *
  * <p>Run with {@code gradlew :core:crosscheck}; the regular {@code test} task excludes it.</p>
  */
@@ -73,21 +87,67 @@ class EngineCrosscheckTest {
     /** One case on one group of engines. */
     record Verdict(String caseId, List<String> engines, String variant, String gameFamily, Outcome outcome,
                    int stateMatched, int stateChecks, int resultMatched, int resultChecks,
-                   List<String> mismatches, List<String> notes) {
+                   List<String> mismatches, List<String> notes, List<StepVerdict> steps) {
         int matched() { return stateMatched + resultMatched; }
         int checks() { return stateChecks + resultChecks; }
     }
 
-    /** What one run produced: the call result and the watched objects after every step. */
-    private record Observation(List<String[]> results, List<Map<String, String[]>> states, String error, int failedStep) {
+    /**
+     * How one step compared. Only a step that started from the engine's own state says
+     * something about the API it ran, so every later one is {@code tainted}.
+     */
+    enum StepOutcome {
+        /** Same state and same result. */ MATCH,
+        /** Same state; the emulator returns a value where the engine returns nothing. */ EXTRA_RETURN,
+        /** Same state, any other difference in the result. */ RETURN_DIFFERS,
+        /** A watched object changed differently. */ STATE_DIFFERS,
+        /** The emulator threw. */ EMULATOR_FAILED,
+        /** The engine (or pikhost) crashed, hung or gave up here; nothing to compare. */ ENGINE_FAILED,
+        /** An earlier step already diverged or failed. */ TAINTED
+    }
+
+    /** {@code api}: what the emulator ran, see {@link #apiOf}. */
+    record StepVerdict(int index, StepOutcome outcome, List<String> api) {
+    }
+
+    /** What one run produced: the call result, the watched objects and the API used at every step. */
+    private record Observation(Map<String, String[]> initial, List<String[]> results, List<Map<String, String[]>> states,
+                               List<List<String>> api, String error, int failedStep) {
     }
 
     private static final Charset ENGINE_CHARSET = Charset.forName("windows-1250");
     private static final List<Verdict> VERDICTS = Collections.synchronizedList(new ArrayList<>());
+    private static final Map<String, JsonValue> ENGINES = new LinkedHashMap<>();
+    /** Script methods called since the current step began, as TYPE.METHOD. */
+    private static final Set<String> CALLED = Collections.synchronizedSet(new LinkedHashSet<>());
 
     @BeforeAll
     static void boot() {
         TestEnvironment.init();
+        previousLogger = Gdx.app.getApplicationLogger();
+        Gdx.app.setApplicationLogger(new CallListener());
+        Gdx.app.setLogLevel(Application.LOG_DEBUG);
+    }
+
+    private static ApplicationLogger previousLogger;
+
+    /**
+     * Variable.callMethod announces every call before it looks the method up, so this also
+     * sees methods the emulator lacks, and calls made by behaviours and signal handlers.
+     */
+    private static final class CallListener implements ApplicationLogger {
+        private static final Pattern CALL = Pattern.compile("Calling method: (\\S+) for .*", Pattern.DOTALL);
+
+        @Override public void debug(String tag, String message) {
+            Matcher call = CALL.matcher(message);
+            if (call.matches()) CALLED.add(tag + "." + call.group(1).toUpperCase(Locale.ROOT));
+        }
+
+        @Override public void debug(String tag, String message, Throwable exception) { }
+        @Override public void log(String tag, String message) { }
+        @Override public void log(String tag, String message, Throwable exception) { }
+        @Override public void error(String tag, String message) { }
+        @Override public void error(String tag, String message, Throwable exception) { }
     }
 
     @TestFactory
@@ -95,6 +155,7 @@ class EngineCrosscheckTest {
         Path manifestPath = Path.of(System.getProperty("crosscheck.manifest", "../tools/crosscheck/engine-results.json"));
         JsonValue manifest = new JsonReader().parse(Files.readString(manifestPath, StandardCharsets.UTF_8));
         JsonValue engines = manifest.get("engines");
+        for (JsonValue engine : engines) ENGINES.put(engine.name(), engine);
 
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonValue testCase : manifest.get("cases")) {
@@ -203,7 +264,8 @@ class EngineCrosscheckTest {
                 : matched == 0 ? Outcome.FAIL
                 : Outcome.PARTIAL;
         VERDICTS.add(new Verdict(testCase.getString("id"), engineIds, variant.name(), family, outcome,
-                stateMatched, stateChecks, resultMatched, resultChecks, mismatches, notes));
+                stateMatched, stateChecks, resultMatched, resultChecks, mismatches, notes,
+                compareSteps(recorded, observed, steps, read)));
 
         if (Boolean.getBoolean("crosscheck.strict") && (outcome == Outcome.PARTIAL || outcome == Outcome.FAIL)) {
             StringBuilder message = new StringBuilder(outcome + ": state " + stateMatched + "/" + stateChecks
@@ -214,10 +276,128 @@ class EngineCrosscheckTest {
         }
     }
 
+    private static List<StepVerdict> compareSteps(JsonValue recorded, Observation observed, List<String> steps, List<String> read) {
+        List<StepVerdict> verdicts = new ArrayList<>();
+        JsonValue recordedSteps = recorded.get("steps");
+        boolean tainted = observed.failedStep() < 0 && observed.error() != null
+                || !sameState(recorded.get("initial"), observed.initial(), read);
+        for (int i = 0; i < steps.size(); i++) {
+            List<String> api = i < observed.api().size() ? observed.api().get(i) : List.of();
+            JsonValue step = i < recordedSteps.size() ? recordedSteps.get(i) : null;
+            StepOutcome outcome;
+            if (step == null || read.stream().anyMatch(name -> !step.get("state").has(name))) {
+                outcome = tainted ? StepOutcome.TAINTED : StepOutcome.ENGINE_FAILED;
+                tainted = true;
+            } else if (tainted) {
+                outcome = StepOutcome.TAINTED;
+            } else if (i >= observed.results().size()) {
+                outcome = StepOutcome.EMULATOR_FAILED;
+                tainted = true;
+            } else if (!sameState(step.get("state"), observed.states().get(i), read)) {
+                outcome = StepOutcome.STATE_DIFFERS;
+                tainted = true;
+            } else {
+                String[] expected = pair(step.get("result"));
+                String[] actual = observed.results().get(i);
+                outcome = Objects.equals(describe(expected), describe(actual)) ? StepOutcome.MATCH
+                        : expected == null ? StepOutcome.EXTRA_RETURN : StepOutcome.RETURN_DIFFERS;
+            }
+            verdicts.add(new StepVerdict(i, outcome, api));
+        }
+        return verdicts;
+    }
+
+    private static boolean sameState(JsonValue expected, Map<String, String[]> actual, List<String> read) {
+        return read.stream().allMatch(name ->
+                Objects.equals(describe(pair(expected.get(name))), describe(actual.get(name))));
+    }
+
+    private static Map<String, String[]> stateOf(Context context, List<String> read) {
+        Map<String, String[]> state = new LinkedHashMap<>();
+        for (String name : read) {
+            Variable variable = readable(context, name);
+            state.put(name, variable == null ? null
+                    : new String[]{typeName(variable.getTypeName()), stateText(variable)});
+        }
+        return state;
+    }
+
+    /**
+     * The script API one step ran: TYPE.METHOD for method calls, "@.IF" for statements,
+     * "[].+" for the operators written in the step itself (those inside a behaviour's code
+     * are not seen, nor is @CONV there), "TIMER.ONTICK" for a TICK step.
+     */
+    private static List<String> apiOf(String line, Set<String> called, Set<String> statements) {
+        Set<String> api = new LinkedHashSet<>();
+        if (TICK_STEP.matcher(line).matches()) {
+            api.add("TIMER.ONTICK");
+        } else {
+            try {
+                collectOperators(CodeParser.parseCode("{" + line + ";}"), api);
+            } catch (RuntimeException ignored) {
+                // The step itself reports a line that does not parse.
+            }
+        }
+        api.addAll(statements);
+        api.addAll(called);
+        return List.copyOf(api);
+    }
+
+    private static void collectOperators(ASTNode node, Set<String> api) {
+        switch (node) {
+            case BlockNode n -> n.statements().forEach(s -> collectOperators(s, api));
+            case MethodCallNode n -> {
+                collectOperators(n.target(), api);
+                n.arguments().forEach(a -> collectOperators(a, api));
+            }
+            case PointerDerefNode n -> collectOperators(n.expression(), api);
+            case VarDefNode n -> { if (n.initialValue() != null) collectOperators(n.initialValue(), api); }
+            case ConvNode n -> { api.add("@.CONV"); collectOperators(n.variable(), api); }
+            case ArithmeticNode n -> { api.add("[]." + n.operator().symbol()); collectOperators(n.left(), api); collectOperators(n.right(), api); }
+            case ComparisonNode n -> { api.add("[]." + n.operator().symbol()); collectOperators(n.left(), api); collectOperators(n.right(), api); }
+            case LogicalNode n -> { api.add("[]." + n.operator().symbol()); collectOperators(n.left(), api); collectOperators(n.right(), api); }
+            case null, default -> { }
+        }
+    }
+
+    private static final Pattern STATEMENT = Pattern.compile("\\s*@([A-Za-z]+).*", Pattern.DOTALL);
+
+    /** The @ statements of every step, from a trace with a "step" boundary before each one. */
+    private static List<Set<String>> statementsOf(Path trace) throws IOException {
+        List<Set<String>> steps = new ArrayList<>();
+        for (String text : Files.readAllLines(trace, StandardCharsets.UTF_8)) {
+            JsonValue event = new JsonReader().parse(text);
+            String kind = event.getString("kind");
+            if (kind.equals("step")) {
+                steps.add(new LinkedHashSet<>());
+            } else if (kind.equals("enter") && !steps.isEmpty()) {
+                String statement = switch (event.getString("nodeType")) {
+                    case "IfNode" -> "IF";
+                    case "LoopNode" -> "LOOP";
+                    case "WhileNode" -> "WHILE";
+                    case "ReturnNode" -> "RETURN";
+                    case "BreakNode" -> "BREAK";
+                    case "OneBreakNode" -> "ONEBREAK";
+                    case "VarDefNode" -> {
+                        Matcher declared = STATEMENT.matcher(event.getString("snippet", ""));
+                        yield declared.matches() ? declared.group(1).toUpperCase(Locale.ROOT) : "?";
+                    }
+                    default -> null;
+                };
+                if (statement != null) steps.get(steps.size() - 1).add("@." + statement);
+            }
+        }
+        return steps;
+    }
+
     private static Observation runOnEmulator(String cnv, JsonValue files, List<String> steps, List<String> read,
                                              CompatibilityProfile profile) {
         List<String[]> results = new ArrayList<>();
         List<Map<String, String[]>> states = new ArrayList<>();
+        List<Set<String>> called = new ArrayList<>();
+        Map<String, String[]> initial = Map.of();
+        String failure = null;
+        int failedStep = -1;
         Compatibility.install(profile);
         Path directory = null;
         // The engine clock moves only on TICK steps, as pikhost's does.
@@ -231,36 +411,51 @@ class EngineCrosscheckTest {
                 context.setGame(game);
                 // Plain scripts are decoded with the platform charset, see ScriptDecypher.
                 new CNVParser().parse(new ByteArrayInputStream(cnv.getBytes(Charset.defaultCharset())), "crosscheck.cnv", context);
+                initial = stateOf(context, read);
             } catch (Exception | AssertionError error) {
-                return new Observation(results, states, error.toString(), -1);
+                return new Observation(initial, results, states, List.of(), error.toString(), -1);
             }
-            for (int i = 0; i < steps.size(); i++) {
-                try {
-                    Matcher tick = TICK_STEP.matcher(steps.get(i));
-                    if (tick.matches()) {
-                        clock[0] += Long.parseLong(tick.group(1));
-                        tickTimers(context, game);
-                        results.add(null);
-                    } else {
-                        results.add(pair(execute(context, steps.get(i))));
+            Path trace = directory.resolve("crosscheck-trace.jsonl");
+            try (TraceRecorder recorder = new TraceRecorder(trace.toFile(), TRACE_LIMIT, Map.of())) {
+                context.exec().setTraceRecorder(recorder);
+                for (int i = 0; i < steps.size() && failure == null; i++) {
+                    recorder.boundary("step", context, clock[0]);
+                    CALLED.clear();
+                    try {
+                        Matcher tick = TICK_STEP.matcher(steps.get(i));
+                        if (tick.matches()) {
+                            clock[0] += Long.parseLong(tick.group(1));
+                            tickTimers(context, game);
+                            results.add(null);
+                        } else {
+                            results.add(pair(execute(context, steps.get(i))));
+                        }
+                    } catch (Exception | AssertionError error) {
+                        failure = error.toString();
+                        failedStep = i;
                     }
-                } catch (Exception | AssertionError error) {
-                    return new Observation(results, states, error.toString(), i);
+                    called.add(new LinkedHashSet<>(CALLED));
+                    if (failure == null) states.add(stateOf(context, read));
                 }
-                Map<String, String[]> state = new LinkedHashMap<>();
-                for (String name : read) {
-                    Variable variable = readable(context, name);
-                    state.put(name, variable == null ? null
-                            : new String[]{typeName(variable.getTypeName()), stateText(variable)});
+                if (!recorder.isActive()) {
+                    throw new IllegalStateException("trace incomplete: " + recorder.failure());
                 }
-                states.add(state);
             }
-            return new Observation(results, states, null, -1);
+            List<Set<String>> statements = statementsOf(trace);
+            List<List<String>> api = new ArrayList<>();
+            for (int i = 0; i < called.size(); i++) {
+                api.add(apiOf(steps.get(i), called.get(i), statements.get(i)));
+            }
+            return new Observation(initial, results, states, api, failure, failedStep);
+        } catch (IOException error) {
+            throw new IllegalStateException("cannot trace the replay", error);
         } finally {
             Compatibility.reset();
             deleteDirectory(directory);
         }
     }
+
+    private static final long TRACE_LIMIT = 256L << 20;
 
     /** A clean directory with the case's files, the counterpart of pikhost's working directory. */
     private static Path gameDirectory(JsonValue files) throws IOException {
@@ -377,11 +572,47 @@ class EngineCrosscheckTest {
 
     @AfterAll
     static void writeReport() throws IOException {
+        Gdx.app.setLogLevel(Application.LOG_NONE);
+        Gdx.app.setApplicationLogger(previousLogger);
         Path directory = Path.of(System.getProperty("crosscheck.report", "build/reports/crosscheck"));
         Files.createDirectories(directory);
         List<Verdict> verdicts = new ArrayList<>(VERDICTS);
         Files.writeString(directory.resolve("summary.md"), markdown(verdicts), StandardCharsets.UTF_8);
         Files.writeString(directory.resolve("summary.json"), json(verdicts), StandardCharsets.UTF_8);
+        Files.writeString(directory.resolve("steps.json"), stepsJson(verdicts), StandardCharsets.UTF_8);
+    }
+
+    /** Per-step evidence for the Atlas (ams.tracker --crosscheck), one case per line. */
+    private static String stepsJson(List<Verdict> verdicts) {
+        JsonValue engines = new JsonValue(JsonValue.ValueType.object);
+        ENGINES.forEach((id, engine) -> {
+            JsonValue entry = new JsonValue(JsonValue.ValueType.object);
+            entry.addChild("variant", new JsonValue(engine.getString("variant")));
+            entry.addChild("sha1", new JsonValue(engine.getString("sha1")));
+            entry.addChild("sha256", new JsonValue(engine.getString("sha256")));
+            engines.addChild(id, entry);
+        });
+        StringBuilder out = new StringBuilder("{\"schema\":\"crosscheck-steps/1\",\n\"generated\":\"")
+                .append(Instant.now()).append("\",\n\"engines\":")
+                .append(engines.toJson(JsonWriter.OutputType.json)).append(",\n\"verdicts\":[");
+        String separator = "\n";
+        for (Verdict verdict : verdicts) {
+            JsonValue entry = new JsonValue(JsonValue.ValueType.object);
+            entry.addChild("case", new JsonValue(verdict.caseId()));
+            entry.addChild("engines", strings(verdict.engines()));
+            JsonValue steps = new JsonValue(JsonValue.ValueType.array);
+            for (StepVerdict step : verdict.steps()) {
+                JsonValue row = new JsonValue(JsonValue.ValueType.object);
+                row.addChild("step", new JsonValue(step.index()));
+                row.addChild("outcome", new JsonValue(step.outcome().name().toLowerCase(Locale.ROOT)));
+                row.addChild("api", strings(step.api()));
+                steps.addChild(row);
+            }
+            entry.addChild("steps", steps);
+            out.append(separator).append(entry.toJson(JsonWriter.OutputType.json));
+            separator = ",\n";
+        }
+        return out.append("\n]}\n").toString();
     }
 
     private static String markdown(List<Verdict> verdicts) {

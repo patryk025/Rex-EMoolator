@@ -71,9 +71,14 @@ class Engine:
 
     unsupported: str | None = None
 
+    @property
+    def sha256(self) -> str:
+        """The Atlas (Aidem-Media-DLL-Analysis) identifies a DLL by SHA-256."""
+        return hashlib.sha256(self.path.read_bytes()).hexdigest()
+
     def describe(self) -> dict:
         info = {"family": self.family, "variant": self.variant, "file": self.file,
-                "sha1": self.sha1, "games": sorted(self.games)}
+                "sha1": self.sha1, "sha256": self.sha256, "games": sorted(self.games)}
         if self.unsupported:
             info["unsupported"] = self.unsupported
         return info
