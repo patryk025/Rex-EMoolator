@@ -14,7 +14,7 @@
 //   GET <name>      read an object                         -> VAL <type>\t<value> | VAL -
 //                   "I|V" reads V of the class instance I (7.2+), its own
 //                   objects only; segments nest ("I|J|V")
-//   TICK <ms>       advance the engine clock, run one timer frame (7.2+)
+//   TICK <ms>       advance the engine clock, run one timer frame
 //                                                          -> OK | ERR <why>
 //   QUIT
 //
@@ -382,9 +382,11 @@ static __declspec(naked) void resolveFileNameShim()
 //   51 8B 44 24 xx        push ecx; mov eax,[esp+xx]
 //   53 56 8B F1 33 DB     push ebx; push esi; mov esi,ecx; xor ebx,ebx
 //   8B 44 24 xx 83 EC xx  mov eax,[esp+xx]; sub esp,xx
+//   55 8B EC 6A FF        push ebp; mov ebp,esp; push -1 (unoptimised 6.1 build)
 static int prologueLength(const BYTE *code)
 {
     if (code[0] == 0x8B && code[1] == 0x44 && code[2] == 0x24 && code[4] == 0x83 && code[5] == 0xEC) return 7;
+    if (code[0] == 0x55 && code[1] == 0x8B && code[2] == 0xEC && code[3] == 0x6A && code[4] == 0xFF) return 5;
     if (code[0] == 0x6A && code[1] == 0xFF && code[2] == 0x68) return 7;
     if (code[0] == 0x83 && code[1] == 0xEC && code[3] == 0x53 && code[4] == 0x55) return 5;
     if (code[0] == 0x51 && code[1] == 0x8B && code[2] == 0x44 && code[3] == 0x24) return 5;
@@ -568,21 +570,61 @@ static __declspec(naked) void timerConstructorShim()
     }
 }
 
+// PIKLIB 6.1 and 7.1 pass the window to CMC_Timer(window, scene, element), so
+// there only a NULL argument is swapped; the timer keeps it for its later calls.
+static __declspec(naked) void legacyTimerConstructorShim()
+{
+    __asm {
+        cmp dword ptr [esp + 4], 0      // window
+        jne pass
+        mov eax, g_clockWindow
+        mov dword ptr [esp + 4], eax
+    pass:
+        jmp g_timerTrampoline           // ecx is still this
+    }
+}
+
 static void hookTimer()
 {
-    BYTE *ctor = (BYTE *)find("??0CMC_Timer", "PAVCMC_ObjectsContainer", "PAVCMElement");
+    BYTE *ctor = (BYTE *)(g_legacy ? find("??0CMC_Timer", "PAVCWindow", "PAVCMElement")
+                                   : find("??0CMC_Timer", "PAVCMC_ObjectsContainer", "PAVCMElement"));
     FARPROC clockCtor = find("??0CXTimer", "PAVCWindow");
-    bool *enabled = (bool *)find("?enabled@CXTimer", "0_NA");
-    if (!ctor || !clockCtor || !enabled || g_windowField < 0 || !find("?domodal@CXTimer")) return;
+    bool *enabled = (bool *)find("?enabled@CXTimer", "0_NA");       // 7.2 and later
+    if (!ctor || !clockCtor || !find("?domodal@CXTimer")) return;
+    if (!g_legacy && (!enabled || g_windowField < 0)) return;
     g_clock = alloc(0x100);
     ((void *(__fastcall *)(void *, void *, void *))clockCtor)(g_clock, 0, 0);
-    *enabled = true;
+    if (enabled) *enabled = true;
     void **window = (void **)alloc(0x1000);
     for (int i = 0; i < 0x400; ++i) window[i] = g_clock;
     g_clockWindow = window;
-    g_timerTrampoline = detour(skipJump(ctor), timerConstructorShim);
+    g_timerTrampoline = detour(skipJump(ctor), g_legacy ? legacyTimerConstructorShim : timerConstructorShim);
     trace("CMC_Timer detour", g_timerTrampoline);
     if (!g_timerTrampoline) g_clock = 0;
+}
+
+// BlooMoo seeds ARRAY^RANDOMFILL and RAND^GETPLENTY from CHiResTimer::timer, which
+// the application initializes at startup; before that its frequency is 0 and the
+// read divides by it. BlooMoo WEB exports neither the timer nor its Init: there the
+// address is read off CXRandom::random (push esi; push edi; mov ecx,timer; call),
+// and the fields Init sets are written by hand.
+static void initHiResTimer()
+{
+    BYTE *timer = (BYTE *)find("?timer@CHiResTimer");
+    FARPROC init = find("?Init@CHiResTimer");
+    if (timer && init) {
+        ((bool(__fastcall *)(void *, void *))init)(timer, 0);
+    } else if (BYTE *code = (BYTE *)find("?random@CXRandom", "SAHH@Z")) {
+        code = skipJump(code);
+        if (code[0] != 0x56 || code[1] != 0x57 || code[2] != 0xB9 || code[7] != 0xE8) return;
+        timer = *(BYTE **)(code + 3);
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&now);
+        QueryPerformanceFrequency((LARGE_INTEGER *)(timer + 0x10));
+        *(LARGE_INTEGER *)(timer + 0x08) = now;
+        *(LARGE_INTEGER *)(timer + 0x18) = now;
+    }
+    trace("CHiResTimer", timer);
 }
 
 static void commandTick(const char *ms)
@@ -653,6 +695,28 @@ static void createLegacySceneTables()
     trace("legacy name table", names);
 }
 
+// RANDOM is no declared type: the scene (from PIKLIB 8 the application) adds one
+// plain object of that type when it initializes, which needs a window. In
+// PIKLIB 6.1 every object holds its own runner, set there as well.
+enum { RandomType = 102 };
+
+template <int Size> static void addRandom()
+{
+    typedef void *(__fastcall * Ctor)(void *, void *, XStr<Size>, int);
+    FARPROC add = find("?addObject@CMC_ObjectsContainer");
+    if (!add) add = require("?addObject@CMC_Scene");
+    void *object = alloc(0x100);
+    FARPROC runnerCtor = find("??0CMC_Rand_Runner", "PAVCMC_Scene", "PAVCMC_Object");
+    ((Ctor)require("??0CMC_Object", "VCXString", "H@Z"))(object, 0, str<Size>(runnerCtor ? "Random" : "RANDOM"), RandomType);
+    if (runnerCtor) {
+        void *runner = alloc(0x100);
+        ((void *(__fastcall *)(void *, void *, void *, void *))runnerCtor)(runner, 0, g_scene, object);
+        ((void(__fastcall *)(void *, void *, void *))require("?setRunner@CMC_Object"))(object, 0, runner);
+    }
+    ((void(__fastcall *)(void *, void *, void *))add)(g_scene, 0, object);
+    trace("RANDOM", object);
+}
+
 static void bootstrap()
 {
     if (!measureString()) {
@@ -684,6 +748,7 @@ static void bootstrap()
     }
     callIfPresent("?initialize@CMC_VariableFactory", "SAXXZ");
     callIfPresent("?initTrash@CMC_Behaviour", "SAXXZ");
+    initHiResTimer();
 
     g_scene = alloc(0x1000);
     if (FARPROC f = find("??0CMC_ObjectsContainer", "VCXString")) {
@@ -701,7 +766,9 @@ static void bootstrap()
         BY_STRING_SIZE(createElement, (element));
         ((void *(__fastcall *)(void *, void *, void *, void *, void *, int))require("??0CMC_Scene", "PAVCMElement"))(g_scene, 0, 0, 0, element, 0);
         createLegacySceneTables();
+        hookTimer();
     }
+    BY_STRING_SIZE(addRandom, ());
     trace("scene ready", g_scene);
 }
 
