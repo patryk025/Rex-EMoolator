@@ -26,7 +26,7 @@ $command = @(
     # /EHa: engine crashes are caught as SEH exceptions and reported, not fatal.
     # /DYNAMICBASE:NO with a high base keeps 0x10000000 free for the engine DLL,
     # so crash addresses reported as RVAs match the Ghidra listings.
-    "cl.exe /nologo /O1 /W3 /EHa /MT /D_CRT_SECURE_NO_WARNINGS /Fo`"$object`" /Fe`"$exe`" `"$source`" user32.lib /link /BASE:0x00400000 /DYNAMICBASE:NO /NXCOMPAT:NO"
+    "cl.exe /nologo /O1 /W3 /EHa /MT /D_CRT_SECURE_NO_WARNINGS /Fo`"$object`" /Fe`"$exe`" `"$source`" user32.lib gdi32.lib /link /BASE:0x00400000 /DYNAMICBASE:NO /NXCOMPAT:NO"
 ) -join ' && '
 
 & cmd.exe /d /s /c $command

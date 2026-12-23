@@ -1,8 +1,8 @@
 // pikhost - drives the script interpreter of an original PIKLIB/BlooMoo DLL.
 //
 // The DLL is loaded into this 32-bit process and bootstrapped just far enough
-// for its own CNV loader and interpreter to work: no window, no renderer, no
-// message pump. Everything else (object creation, method dispatch, type
+// for its own CNV loader and interpreter to work: no window (unless PIKHOST_WINDOW
+// asks for one), no renderer, no message pump. Everything else (object creation, method dispatch, type
 // conversion) is done by the original engine code.
 //
 // Protocol: one command per stdin line, replies on stdout, one line each.
@@ -24,7 +24,8 @@
 // with PIKHOST_HANG=<seconds>, so is a command that runs too long ("HANG <rva>").
 //
 // Environment: PIKHOST_TRACE=1 bootstrap steps on stderr, PIKHOST_HANG as
-// above, PIKHOST_CD=<dir> the CD path a leading $ in file names stands for
+// above, PIKHOST_WINDOW=1 a hidden window with in-memory devices (devices.h), for
+// ANIMO, IMAGE, SOUND, SEQUENCE and BUTTON, PIKHOST_CD=<dir> the CD path a leading $ in file names stands for
 // (7.2 and later; by default empty, so $ paths are relative to the working
 // directory, e.g. a CLASS DEF is read from common\classes there).
 #define WIN32_LEAN_AND_MEAN
@@ -32,6 +33,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include "devices.h"
 
 // CXString changes size between engine generations and is passed by value, so
 // its layout is measured at startup (measureString) instead of being declared:
@@ -57,7 +60,7 @@ static int g_initSlot = -1;
 // Finds an export named "<prefix>@..." (PIKLIB) or "<prefix>@BlooMooDLL@@..."
 // (BlooMoo keeps the same names inside a namespace) whose remainder contains
 // both fragments. The mangled tails differ between versions, the prefixes do not.
-static FARPROC find(const char *prefix, const char *need1 = 0, const char *need2 = 0)
+static FARPROC find(const char *prefix, const char *need1 = 0, const char *need2 = 0, const char **found = 0)
 {
     BYTE *base = (BYTE *)g_lib;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(base + ((IMAGE_DOS_HEADER *)base)->e_lfanew);
@@ -74,6 +77,7 @@ static FARPROC find(const char *prefix, const char *need1 = 0, const char *need2
         if (rest[0] != '@' && strncmp(rest, "BlooMooDLL@@", 12) != 0) continue;
         if (need1 && !strstr(rest, need1)) continue;
         if (need2 && !strstr(rest, need2)) continue;
+        if (found) *found = name;
         return (FARPROC)(base + functions[ordinals[i]]);
     }
     return 0;
@@ -349,6 +353,13 @@ static int getterOffset(const char *prefix)
     BYTE *code = (BYTE *)find(prefix);
     if (!code) return -1;
     code = skipJump(code);
+    // The unoptimised PIKLIB 6.1 build keeps `this` on the stack and loads it back.
+    static const BYTE frame[] = { 0x55, 0x8B, 0xEC, 0x51, 0x89, 0x4D, 0xFC, 0x8B, 0x45, 0xFC };
+    if (memcmp(code, frame, sizeof frame) == 0) {
+        code += sizeof frame;
+        return code[0] != 0x8B ? -1 : code[1] == 0x40 ? code[2] : code[1] == 0x80 ? *(int *)(code + 2) : -1;
+    }
+    if (code[0] == 0x8B && code[1] == 0x81 && code[6] == 0xC3) return *(int *)(code + 2);
     return code[0] == 0x8B && code[1] == 0x41 && code[3] == 0xC3 ? code[2] : -1;
 }
 
@@ -525,6 +536,197 @@ static void hookBehaviourDestructor()
     trace("~CMC_Behaviour detour", g_destructorTrampoline);
 }
 
+// ---------------------------------------------------------------- window
+
+// PIKHOST_WINDOW=1 gives the scene a real CWindow, for the types that draw or play: ANIMO,
+// IMAGE, BUTTON, SEQUENCE, SOUND ... Every engine has a constructor that takes an existing
+// HWND; it gets a hidden one, and the devices behind it are the stand-ins of devices.h.
+static void *g_window;
+static void *g_application;             // its CApplication
+
+// Calls a __thiscall function with `count` words of arguments, for signatures that differ
+// between versions. The callee removes them.
+static __declspec(naked) void *__cdecl callThis(FARPROC function, void *self, const DWORD *words, int count)
+{
+    __asm {
+        push ebp
+        mov ebp, esp
+        push esi
+        mov ecx, [ebp + 20]
+        mov esi, [ebp + 16]
+    next:
+        test ecx, ecx
+        jz call_it
+        push dword ptr [esi + ecx * 4 - 4]
+        dec ecx
+        jmp next
+    call_it:
+        mov ecx, [ebp + 12]
+        call dword ptr [ebp + 8]
+        mov esi, [ebp - 4]
+        mov esp, ebp
+        pop ebp
+        ret
+    }
+}
+
+// Before BlooMoo a frame does nothing while the window is not the active one. Windows
+// says so in a message; here the flag is set by hand, where CWindow::Tick tests it:
+//   80 BE imm32 01               cmp byte ptr [esi+imm32], 1
+//   33 C9 8A 88 imm32 83 F9 01   xor ecx,ecx; mov cl,[eax+imm32]; cmp ecx,1 (unoptimised 6.1 build)
+static void activateWindow()
+{
+    BYTE *code = skipJump((BYTE *)require("?Tick@CWindow"));
+    for (int i = 0; i < 0xC0; ++i) {
+        int field = code[i] == 0x80 && code[i + 1] == 0xBE && code[i + 6] == 1 ? *(int *)(code + i + 2)
+                  : code[i] == 0x8A && code[i + 1] == 0x88 && code[i + 6] == 0x83 && code[i + 8] == 1 ? *(int *)(code + i + 2) : 0;
+        if (field <= 0 || field >= 0x1000) continue;
+        *((BYTE *)g_window + field) = 1;
+        trace("active flag", (void *)(size_t)field);
+        return;
+    }
+}
+
+// A frame also redraws the window, which some versions cannot do without a background and
+// music of the scene. Nobody looks at the picture, so the window gets a copy of its
+// function table where Redraw does nothing.
+static void skipRedraw()
+{
+    const char *name = 0;
+    BYTE *redraw = (BYTE *)find("?Redraw@CWindow", 0, 0, &name);
+    if (!redraw) return;
+    static void *table[0x80];
+    void **original = *(void ***)g_window;
+    for (int i = 0; i < 0x80 && !IsBadReadPtr(original + i, sizeof(void *)); ++i) {
+        table[i] = original[i];
+        if (!IsBadReadPtr(original[i], 5) && skipJump((BYTE *)original[i]) == skipJump(redraw)) {
+            // Called with `this` in ecx, so the stub only has to drop the arguments.
+            static BYTE stub[] = { 0x33, 0xC0, 0xC2, 0x00, 0x00 };      // xor eax,eax; ret n
+            stub[3] = strstr(name, "XZ") ? 0 : 4;
+            DWORD old;
+            VirtualProtect(stub, sizeof stub, PAGE_EXECUTE_READWRITE, &old);
+            table[i] = stub;
+            trace("Redraw slot", (void *)(size_t)i);
+        }
+    }
+    *(void ***)g_window = table;
+}
+
+static BOOL WINAPI noMessage(LPMSG, HWND, UINT, UINT, UINT) { return FALSE; }
+
+static void hookDevices()
+{
+    hookImport(GetProcAddress(GetModuleHandleA("user32.dll"), "PeekMessageA"), noMessage);
+    HMODULE kernel = GetModuleHandleA("kernel32.dll"), winmm = GetModuleHandleA("winmm.dll");
+    hookImport(GetProcAddress(GetModuleHandleA("ddraw.dll"), "DirectDrawCreateEx"), fakeDirectDrawCreateEx);
+    hookImport(GetProcAddress(GetModuleHandleA("dsound.dll"), (LPCSTR)11), fakeDirectSoundCreate8);
+    hookImport(GetProcAddress(GetModuleHandleA("dinput8.dll"), "DirectInput8Create"), fakeDirectInput8Create);
+    if (HMODULE ole = GetModuleHandleA("ole32.dll")) hookImport(GetProcAddress(ole, "CoCreateInstance"), noClass);
+    hookImport(GetProcAddress(kernel, "CreateThread"), fakeCreateThread);
+    hookImport(GetProcAddress(kernel, "QueryPerformanceCounter"), fakeCounter);
+    hookImport(GetProcAddress(kernel, "QueryPerformanceFrequency"), fakeFrequency);
+    hookImport(GetProcAddress(winmm, "timeSetEvent"), fakeTimeSetEvent);
+    hookImport(GetProcAddress(winmm, "timeKillEvent"), fakeTimeKillEvent);
+    hookImport(GetProcAddress(winmm, "timeGetTime"), fakeTimeGetTime);
+}
+
+static void createWindow()
+{
+    hookDevices();
+    WNDCLASSA type = {};
+    type.lpfnWndProc = DefWindowProcA;
+    type.hInstance = GetModuleHandleA(0);
+    type.lpszClassName = "pikhost";
+    RegisterClassA(&type);
+    HWND handle = CreateWindowExA(0, "pikhost", "", WS_POPUP, 0, 0, ScreenWidth, ScreenHeight, 0, 0, type.hInstance, 0);
+
+    const char *name = 0;
+    FARPROC ctor = find("??0CWindow", "PAUHWND__", 0, &name);
+    if (!ctor) return;
+    trace(name, ctor);
+    // The arguments in the order of the signature: HWND, then what the version has of
+    // command line, language, size, icon, some paths and a flag for use inside an editor,
+    // which leaves out the mouse and its thread.
+    DWORD words[64] = {};
+    int count = 0;
+    words[count++] = (DWORD)handle;
+    void *commandLine = alloc(0x400);
+    ((CtorCStr)require("??0CCommandLine6", "QAE@PAD@Z"))(commandLine, 0, "");
+    if (strstr(name, "PAVCCommandLine6")) words[count++] = (DWORD)commandLine;
+    if (strstr(name, "PAVCLanguageOSVer")) {
+        void *language = alloc(0x400);
+        ((void *(__fastcall *)(void *, void *))require("??0CLanguageOSVer", "QAE@XZ"))(language, 0);
+        words[count++] = (DWORD)language;
+    }
+    words[count++] = ScreenWidth;
+    words[count++] = ScreenHeight;
+    if (strstr(name, "PAUHICON__")) words[count++] = 0;
+    if (const char *strings = strstr(name, "VCXString")) {
+        // Repeated types are digits in a mangled name: "VCXString@1@55_N" is three strings.
+        int number = 1;
+        for (const char *c = strrchr(strings, '@') - 1; c > strings && *c != '@'; --c)
+            if (*c >= '2' && *c <= '9') ++number;
+        while (number--) {
+            constructString(&words[count], "");
+            count += g_stringSize / 4;
+        }
+    }
+    if (strstr(name, "_N@Z")) words[count++] = 1;
+    g_window = alloc(0x1000);
+    callThis(ctor, g_window, words, count);
+    trace("window", g_window);
+    activateWindow();
+    skipRedraw();
+    if (FARPROC create = find("?CreateSurface@CWindow")) {
+        const char *signature = 0;
+        find("?CreateSurface@CWindow", 0, 0, &signature);
+        DWORD none = 0;
+        void *result = callThis(create, g_window, &none, strstr(signature, "HXZ") ? 0 : 1);
+        trace("CreateSurface", result);
+    }
+
+    // The later constructors do this themselves; a second call returns the same device.
+    ((void *(__cdecl *)(void *))require("?CreateDirectSoundInterface@CSound4"))(g_window);
+
+    // CApplication(window, INI name, archive name, command line [, instance [, path]]),
+    // which makes itself the application of the window.
+    ctor = find("??0CApplication", "PAVCWindow", "PAVCCommandLine6", &name);
+    if (!ctor) return;
+    memset(words, 0, sizeof words);
+    count = 0;
+    words[count++] = (DWORD)g_window;
+    for (int i = 0; i < 2; ++i, count += g_stringSize / 4) constructString(&words[count], "");
+    words[count++] = (DWORD)commandLine;
+    if (const char *instance = strstr(name, "PAUHINSTANCE__")) {
+        words[count++] = (DWORD)type.hInstance;
+        if (strstr(instance, "@1@Z")) {
+            constructString(&words[count], "");
+            count += g_stringSize / 4;
+        }
+    }
+    g_application = alloc(0x400);
+    callThis(ctor, g_application, words, count);
+    trace("application", g_application);
+    // Set when the application starts; every CUnit6 hooks its own resources to it.
+    int general = getterOffset("?getGeneralResourcesManager@CApplication");
+    FARPROC resources = find("??0CResourcesManager", "PAVCWindow");
+    void *manager = alloc(0x100);
+    if (resources) ((void *(__fastcall *)(void *, void *, void *))resources)(manager, 0, g_window);
+    else ((void *(__fastcall *)(void *, void *))require("??0CResourcesManager", "QAE@XZ"))(manager, 0);
+    if (general > 0) *(void **)((BYTE *)g_application + general) = manager;
+}
+
+// The member of `object` that points at an instance of the given class.
+static void *findMember(void *object, const char *vtable)
+{
+    void *table = (void *)find(vtable);
+    for (int i = 0; table && object && i < 0x100; ++i) {
+        void **member = ((void ***)object)[i];
+        if (member && !IsBadReadPtr(member, sizeof(void *)) && *member == table) return member;
+    }
+    return 0;
+}
+
 // TIMER. CMC_Timer keeps the window of the container it is built in and adds
 // itself to the window's CXTimer when ELAPSE is set; enable, pause, reset and
 // the destructor go through that same window later. In a game CWindow pumps
@@ -539,7 +741,6 @@ static void hookBehaviourDestructor()
 static void *g_clock;                   // the CXTimer
 static void *g_clockWindow;
 static BYTE *g_timerTrampoline;
-static DWORD g_now = 0x00100000;
 
 static DWORD WINAPI virtualTickCount() { return g_now; }
 
@@ -592,6 +793,11 @@ static void hookTimer()
     bool *enabled = (bool *)find("?enabled@CXTimer", "0_NA");       // 7.2 and later
     if (!ctor || !clockCtor || !find("?domodal@CXTimer")) return;
     if (!g_legacy && (!enabled || g_windowField < 0)) return;
+    if (g_window && (g_clock = findMember(g_window, "??_7CXTimer"))) {
+        if (enabled) *enabled = true;
+        trace("window timer", g_clock);
+        return;
+    }
     g_clock = alloc(0x100);
     ((void *(__fastcall *)(void *, void *, void *))clockCtor)(g_clock, 0, 0);
     if (enabled) *enabled = true;
@@ -633,9 +839,89 @@ static void commandTick(const char *ms)
         puts("ERR no timer in this engine");
         return;
     }
-    g_now += strtoul(ms, 0, 10);
-    ((int(__fastcall *)(void *, void *))require("?domodal@CXTimer"))(g_clock, 0);
+    DWORD elapsed = strtoul(ms, 0, 10);
+    if (g_window) {
+        // The frame of a game: timers, animations and sounds, in the engine's own order.
+        advanceDevices(elapsed);
+        callThis(require("?Tick@CWindow"), g_window, 0, 0);
+    } else {
+        g_now += elapsed;
+        ((int(__fastcall *)(void *, void *))require("?domodal@CXTimer"))(g_clock, 0);
+    }
     puts("OK");
+}
+
+template <int Size> static void createElement(void *element, const char *name)
+{
+    typedef void *(__fastcall * Ctor)(void *, void *, XStr<Size>);
+    ((Ctor)require("??0CMElement", "QAE@VCXString"))(element, 0, str<Size>(name));
+}
+
+static void createLegacySceneTables(void *owner);
+
+// The real scene: always in PIKLIB 6.1 and 7.1, elsewhere only with a window, which its
+// constructor needs for the default CUnit6. It reads its name and properties from an element.
+static void constructScene(void *scene, void *owner, const char *name)
+{
+    void *element = alloc(0x400);
+    BY_STRING_SIZE(createElement, (element, name));
+    ((void *(__fastcall *)(void *, void *, void *, void *, void *, int))require("??0CMC_Scene", "PAVCMElement"))(scene, 0, g_window, owner, element, 0);
+    if (g_legacy) createLegacySceneTables(scene);
+    trace(name, scene);
+}
+
+// Where CApplication keeps the application of the scripts, read off its frame function:
+//   8B 49|4B|4E xx, then 85 C9 | 33 DB 3B CB | 3B CF     mov ecx,[this+xx] and a test for 0
+//   83 78 xx 00                                         cmp [eax+xx],0 (unoptimised 6.1 build)
+static int scriptApplicationField()
+{
+    BYTE *code = skipJump((BYTE *)require("?domodal@CApplication"));
+    for (int i = 0; i < 0x40; ++i) {
+        BYTE *c = code + i;
+        if (c[0] == 0x83 && c[1] == 0x78 && c[3] == 0) return c[2];
+        if (c[0] == 0x8B && (c[1] == 0x49 || c[1] == 0x4B || c[1] == 0x4E)
+            && ((c[3] == 0x85 && c[4] == 0xC9) || (c[3] == 0x33 && c[5] == 0x3B) || (c[3] == 0x3B && c[4] == 0xCF))) return c[2];
+    }
+    return -1;
+}
+
+// Application, episode and scene are all a CMC_Scene that knows its current element. A
+// SEQUENCE walks from the application down to the scene, to play the ANIMO objects there.
+static void *constructScenes()
+{
+    void *application = alloc(0x1000), *episode = alloc(0x1000);
+    constructScene(application, 0, "PIKHOST_APPLICATION");
+    constructScene(episode, application, "PIKHOST_EPISODE");
+    constructScene(g_scene, episode, "PIKHOST");
+    int current = getterOffset("?getCurrentScene@CMC_Scene"), field = scriptApplicationField();
+    if (current < 0) current = 0x164;       // three PIKLIB 6.1 builds do not export it
+    *(void **)((BYTE *)application + current) = episode;
+    *(void **)((BYTE *)episode + current) = g_scene;
+    if (field > 0) *(void **)((BYTE *)g_application + field) = application;
+    trace("script application field", (void *)(size_t)field);
+    return application;
+}
+
+template <int Size> static void constructUnit(void *unit)
+{
+    typedef void *(__fastcall * Ctor)(void *, void *, void *, XStr<Size>);
+    ((Ctor)require("??0CUnit6", "PAVCWindow"))(unit, 0, g_window, str<Size>("PIKHOST"));
+}
+
+// CMC_Scene::initialize looks up the unit named after the scene; graphics and sounds take
+// their resources from it.
+static void setSceneUnit()
+{
+    void *unit = 0;
+    if (FARPROC defaultUnit = find("?getDefUnit@CMC_Scene")) unit = ((void *(__cdecl *)())defaultUnit)();
+    if (!unit) {
+        unit = alloc(0x400);
+        BY_STRING_SIZE(constructUnit, (unit));
+    }
+    int field = getterOffset("?getUnit@CMC_Scene");
+    if (FARPROC set = find("?setUnit@CMC_Scene")) ((void(__fastcall *)(void *, void *, void *))set)(g_scene, 0, unit);
+    else if (field > 0) *(void **)((BYTE *)g_scene + field) = unit;
+    trace("scene unit", unit);
 }
 
 // The scene gets an empty application container above it, as in a game.
@@ -652,19 +938,17 @@ template <int Size> static void createContainer(FARPROC ctor)
 {
     typedef void *(__fastcall * Ctor)(void *, void *, void *, void *, XStr<Size>, int);
     void *application = alloc(0x1000);
-    ((Ctor)ctor)(application, 0, 0, 0, str<Size>("PIKHOST_APPLICATION"), 0);
-    ((Ctor)ctor)(g_scene, 0, 0, application, str<Size>("PIKHOST"), 0);
+    if (g_window) {
+        application = constructScenes();
+    } else {
+        ((Ctor)ctor)(application, 0, 0, 0, str<Size>("PIKHOST_APPLICATION"), 0);
+        ((Ctor)ctor)(g_scene, 0, 0, application, str<Size>("PIKHOST"), 0);
+    }
     if (FARPROC setParent = find("?setParent@CMC_ObjectsContainer", "QAEXPAV1"))
         ((void(__fastcall *)(void *, void *, void *))setParent)(g_scene, 0, application);
     int scene = getterOffset("?getScene@CMC_Object");
     trace("scene field", (void *)(size_t)scene);
     if (scene > 0) *(void **)((BYTE *)g_scene + scene) = g_scene;
-}
-
-template <int Size> static void createElement(void *element)
-{
-    typedef void *(__fastcall * Ctor)(void *, void *, XStr<Size>);
-    ((Ctor)require("??0CMElement", "QAE@VCXString"))(element, 0, str<Size>("PIKHOST"));
 }
 
 // The legacy scene gets its object tables in CMC_Scene::initialize, together
@@ -677,7 +961,7 @@ static const LegacySceneLayout g_legacyLayouts[] = {
     { 32, 0x158, 0x15c },    // PIKLIB 6.1
 };
 
-static void createLegacySceneTables()
+static void createLegacySceneTables(void *owner)
 {
     const LegacySceneLayout *layout = 0;
     for (size_t i = 0; i < sizeof g_legacyLayouts / sizeof g_legacyLayouts[0]; ++i)
@@ -686,7 +970,7 @@ static void createLegacySceneTables()
         trace("no legacy scene layout for this CXString size");
         return;
     }
-    BYTE *scene = (BYTE *)g_scene;
+    BYTE *scene = (BYTE *)owner;
     void *names = alloc(0x100), *objects = alloc(0x100);
     ((void *(__fastcall *)(void *, void *, int, double, bool))require("??0CHashtable", "QAE@HN_N@Z"))(names, 0, 10001, 0.75, false);
     ((void *(__fastcall *)(void *, void *, int, float))require("??0CXVector", "QAE@HM@Z"))(objects, 0, 1001, 0.75f);
@@ -750,6 +1034,7 @@ static void bootstrap()
     callIfPresent("?initTrash@CMC_Behaviour", "SAXXZ");
     initHiResTimer();
 
+    if (getenv("PIKHOST_WINDOW")) createWindow();
     g_scene = alloc(0x1000);
     if (FARPROC f = find("??0CMC_ObjectsContainer", "VCXString")) {
         BY_STRING_SIZE(createContainer, (f));
@@ -759,15 +1044,11 @@ static void bootstrap()
         hookTimer();
         if (g_cdPathGlobal && getenv("PIKHOST_CD")) setCdPath(g_cdPathGlobal);
     } else {
-        // The older scene reads its name and properties from a definition element.
         g_legacy = true;
-        void *element = alloc(0x400);
-        trace("legacy scene", g_scene);
-        BY_STRING_SIZE(createElement, (element));
-        ((void *(__fastcall *)(void *, void *, void *, void *, void *, int))require("??0CMC_Scene", "PAVCMElement"))(g_scene, 0, 0, 0, element, 0);
-        createLegacySceneTables();
+        if (g_window) constructScenes(); else constructScene(g_scene, 0, "PIKHOST");
         hookTimer();
     }
+    if (g_window) setSceneUnit();
     BY_STRING_SIZE(addRandom, ());
     trace("scene ready", g_scene);
 }
@@ -820,11 +1101,13 @@ template <int Size> static void loadElements(const char *path)
 {
     typedef void *(__cdecl * LoadElements)(void *, XStr<Size>);
     typedef void *(__fastcall * ResolveObjects)(void *, void *, void *);
-    void *elements = ((LoadElements)require("?load@CMElementsLoader", "PAVCWindow", "VCXString"))(0, str<Size>(path));
+    void *elements = ((LoadElements)require("?load@CMElementsLoader", "PAVCWindow", "VCXString"))(g_window, str<Size>(path));
     trace("elements", elements);
     if (!elements) return;
     if (g_legacy) {
         ((ResolveObjects)require("?resolveObjects@CMC_Scene", "PAVCMElements"))(g_scene, 0, elements);
+        // Here the scene initializes its objects itself, right before it starts.
+        ((void(__fastcall *)(void *, void *))require("?onInit@CMC_Scene"))(g_scene, 0);
         return;
     }
     int before = objectCount();
