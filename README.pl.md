@@ -64,13 +64,16 @@ Więcej w [galerii zrzutów ekranu](https://patryk025.github.io/Rex-EMoolator/em
 - [Formaty plików](https://patryk025.github.io/Rex-EMoolator/formats/): `ANN`, `IMG`, `FNT`, `ARR`, `SEK` i inne, bajt po bajcie.
 - [Referencja typów](https://patryk025.github.io/Rex-EMoolator/reference/): każdy typ skryptowy z polami, metodami i sygnałami.
 
-## Mapa metod
+## Postęp i mapa metod
 
-Jeden kwadrat to jedna metoda. Kolory opisują rejestracje i stuby w emulatorze,
-nie zgodność zachowania z oryginałem. Fioletowe karty z „?” oznaczają brak danych
-— szare kwadraty oznaczają rozpoznane metody bez dopasowanej rejestracji.
+[![Postęp emulatora: pokrycie metod i wyniki testów na poszczególnych silnikach](images/progress.pl.svg)](images/progress.pl.svg)
 
-[![Mapa metod: 62 grup i 1051 par typ/metoda, stan na 2026-12-22](images/method-map.pl.svg)](images/method-map.pl.svg)
+Jeden kwadrat to jedna metoda. Wypełnienie opisuje rejestracje i stuby w emulatorze: szare
+kwadraty to rozpoznane metody bez dopasowanej rejestracji, a fioletowe karty z „?” to brak danych.
+Obwódka pokazuje testy na oryginalnych silnikach: zielona to brak różnicy w nagranych przypadkach,
+czerwona to różnica, fioletowa to różnica bez ustalonego sprawcy. Bez obwódki nie ma wyniku testu.
+
+[![Mapa metod: 62 grup i 1051 par typ/metoda, stan na 2026-12-23](images/method-map.pl.svg)](images/method-map.pl.svg)
 
 [Interaktywna mapa w dokumentacji](https://patryk025.github.io/Rex-EMoolator/reference/method-map/) — wyszukiwanie metod, filtry statusów i sortowanie.
 

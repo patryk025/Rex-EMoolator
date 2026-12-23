@@ -10,6 +10,7 @@ says which methods the original engines have and joins them with the crosscheck 
     docs/assets/method-map/data.json        the map (docs/*/reference/method-map.md)
     docs/assets/method-map/crosscheck.json  test results, for the map and docs/*/emulator/divergences.md
     images/method-map{,.pl}.svg             the map in the READMEs, and the numbers in their alt text
+    images/progress{,.pl}.svg               percentage bars in the READMEs: coverage and test results
 
 --tracker reuses an existing Atlas export instead of making one. Standard library only.
 """
@@ -26,6 +27,7 @@ import tempfile
 import tomllib
 
 from render_method_map import groups, reference_link, render, render_docs_data
+from render_progress import render_progress
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'docs' / 'assets' / 'method-map'
@@ -199,6 +201,7 @@ def main():
     write(ASSETS / 'crosscheck.json', json.dumps(report, ensure_ascii=False, separators=(',', ':')) + '\n')
     for lang, suffix, readme in (('en', '', 'README.md'), ('pl', '.pl', 'README.pl.md')):
         write(ROOT / 'images' / f'method-map{suffix}.svg', render(tracker, lang, args.date))
+        write(ROOT / 'images' / f'progress{suffix}.svg', render_progress(tracker, report, lang, args.date))
         update_readme(ROOT / readme, tracker, args.date)
 
 

@@ -9,7 +9,7 @@
     pl: {search: 'Typ lub metoda', filter: 'Pokaż', sort: 'Sortowanie', all: 'Wszystkie',
          alpha: 'Nazwa A–Z', coverage: 'Rejestracje ↓', size: 'Liczba metod ↓', reset: 'Wyczyść filtry',
          empty: 'Brak wyników dla wybranych filtrów.', shown: 'widoczne', showing: 'Widoczne',
-         groups: 'grup', methods: 'metod', noReviews: 'Bez aktualnego potwierdzenia zgodności',
+         groups: 'grup', methods: 'metod',
          legend: 'Legenda', failed: 'Nie udało się wczytać danych mapy', color: 'Kolor',
          byRegistration: 'Rejestracja w emulatorze', byTests: 'Zgodność w testach', games: 'Gry', places: 'miejsca w skryptach',
          testMetric: 'Metody bez wykrytej różnicy / metody z wynikiem testu',
@@ -18,7 +18,7 @@
     en: {search: 'Type or method', filter: 'Show', sort: 'Sort by', all: 'All',
          alpha: 'Name A–Z', coverage: 'Registrations ↓', size: 'Method count ↓', reset: 'Reset filters',
          empty: 'No results for these filters.', shown: 'shown', showing: 'Showing',
-         groups: 'groups', methods: 'methods', noReviews: 'No current evidence of behavioral equivalence',
+         groups: 'groups', methods: 'methods',
          legend: 'Legend', failed: 'Could not load the map data', color: 'Color',
          byRegistration: 'Emulator registration', byTests: 'Test results', games: 'Games', places: 'places in scripts',
          testMetric: 'Methods with no detected difference / methods with a test result',
@@ -69,7 +69,6 @@
     const covered = t => t.methods.filter(m => byTests ? ['match', 'extra'].includes(tested(t, m))
       : !['missing', 'stub_candidate'].includes(m.status)).length;
     const outOf = t => byTests ? t.methods.filter(m => !['untested', 'absent'].includes(tested(t, m))).length : t.methods.length;
-    const verified = m => ['asm_reviewed', 'runtime_tested'].includes(m.verification);
     const name = t => ({'*': c.global_scope, '@': c.builtin_scope})[t.name] || t.name;
     const byName = (a, b) => a.t.name < b.t.name ? -1 : a.t.name > b.t.name ? 1 : 0;  // raw: * and @ lead
 
@@ -81,10 +80,10 @@
     legend.setAttribute('aria-label', w.legend);
     function renderLegend() {
       legend.replaceChildren();
-      for (const s of [...order(), 'unknown', ...(byTests ? [] : ['verified'])]) {
+      for (const s of [...order(), 'unknown']) {
         const count = s === 'unknown' ? data.types.filter(t => !t.methods.length).length
-          : data.types.reduce((n, t) => n + t.methods.filter(m => s === 'verified' ? verified(m) : status(t, m) === s).length, 0);
-        if (!count && !byTests && !['registered', 'missing', 'stub_candidate', 'unknown', 'verified'].includes(s)) continue;
+          : data.types.reduce((n, t) => n + t.methods.filter(m => status(t, m) === s).length, 0);
+        if (!count && !byTests && !['registered', 'missing', 'stub_candidate', 'unknown'].includes(s)) continue;
         const item = node('span', 'mm-key'), swatch = node('i', 'mm-swatch mm-' + s);
         paint(swatch, s);
         item.append(swatch, document.createTextNode((s === 'unknown' ? c.nodata : label(s)) + ' · ' + count));
@@ -101,7 +100,7 @@
     const filter = field(w.filter, node('select'));
     function renderFilter() {
       filter.replaceChildren();
-      for (const [value, text] of [['', w.all], ...order().map(s => [s, label(s)]), ['unknown', c.nodata], ...(byTests ? [] : [['verified', c.verified]])])
+      for (const [value, text] of [['', w.all], ...order().map(s => [s, label(s)]), ['unknown', c.nodata]])
         filter.add(new Option(text, value));
     }
     const sort = field(w.sort, node('select'));
@@ -137,7 +136,7 @@
         for (const f of tests.families)
           if (e.families[f]) tip.append(node('span', '', f + ': ' + w.tests[TEST[e.families[f]]]));
         if (tests.games) tip.append(node('span', '', w.games + ': ' + e.games + ' / ' + tests.games + ', ' + w.places + ': ' + e.places));
-      } else if (!byTests) tip.append(node('span', '', verified(m) ? c.verified : w.noReviews));
+      } else if (e) tip.append(node('span', '', w.tests[tested(t, m)]));
       tip.hidden = false; positionTip();
     }
 
@@ -146,7 +145,7 @@
       const q = search.value.trim().toUpperCase(), f = filter.value, s = sort.value;
       let rows = data.types.map(t => ({t, methods: t.methods.filter(m =>
         (!q || name(t).toUpperCase().includes(q) || m.name.toUpperCase().includes(q)) &&
-        (!f || (f === 'verified' ? verified(m) : status(t, m) === f)))}));
+        (!f || status(t, m) === f))}));
       rows = rows.filter(({t, methods}) => t.methods.length ? methods.length > 0
         : (!f || f === 'unknown') && (!q || name(t).toUpperCase().includes(q)));
       rows.sort((a, b) => {
@@ -172,7 +171,7 @@
         tiles.setAttribute('aria-label', name(t));
         methods.sort((a, b) => order().indexOf(status(t, a)) - order().indexOf(status(t, b)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
         methods.forEach((m, i) => {
-          const button = node('button', 'mm-tile' + (verified(m) && !byTests ? ' mm-verified' : ''));
+          const button = node('button', 'mm-tile');
           button.type = 'button'; button.tabIndex = i === 0 ? 0 : -1;
           paint(button, status(t, m));
           button.setAttribute('aria-label', name(t) + '.' + m.name + ' — ' + label(status(t, m)));

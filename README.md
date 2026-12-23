@@ -64,13 +64,16 @@ The [documentation site](https://patryk025.github.io/Rex-EMoolator/en/) is avail
 - [File formats](https://patryk025.github.io/Rex-EMoolator/en/formats/): `ANN`, `IMG`, `FNT`, `ARR`, `SEK`, and more, byte by byte.
 - [Type reference](https://patryk025.github.io/Rex-EMoolator/en/reference/): every script type with its fields, methods, and signals.
 
-## Method map
+## Progress and method map
 
-One square is one method. Colors describe emulator registrations and stubs,
-not behavioral equivalence. Purple “?” cards indicate missing data;
-gray squares are identified methods without a matched registration.
+[![Emulator progress: method coverage and test results per engine](images/progress.svg)](images/progress.svg)
 
-[![Method map: 62 groups and 1051 type/method pairs, as of 2026-12-22](images/method-map.svg)](images/method-map.svg)
+One square is one method. The fill shows emulator registrations and stubs; gray squares
+are identified methods without a matched registration, and purple “?” cards indicate missing data.
+The outline shows tests against the original engines: green for no difference in the recorded
+cases, red for a difference, purple when its cause is not isolated. No outline means no test result.
+
+[![Method map: 62 groups and 1051 type/method pairs, as of 2026-12-23](images/method-map.svg)](images/method-map.svg)
 
 [Interactive map in the documentation](https://patryk025.github.io/Rex-EMoolator/en/reference/method-map/) — search methods, filter statuses and change sorting.
 
