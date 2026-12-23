@@ -70,7 +70,7 @@ One square is one method. Colors describe emulator registrations and stubs,
 not behavioral equivalence. Purple “?” cards indicate missing data;
 gray squares are identified methods without a matched registration.
 
-[![Method map: 61 groups and 1047 type/method pairs, as of 2026-10-28](images/method-map.svg)](images/method-map.svg)
+[![Method map: 62 groups and 1051 type/method pairs, as of 2026-12-22](images/method-map.svg)](images/method-map.svg)
 
 [Interactive map in the documentation](https://patryk025.github.io/Rex-EMoolator/en/reference/method-map/) — search methods, filter statuses and change sorting.
 
