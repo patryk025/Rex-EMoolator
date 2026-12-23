@@ -1,7 +1,9 @@
 # Comparison of every pair of STRING, INTEGER, DOUBLE and BOOL with =, < and >: the right
 # side is converted to the type of the left one. The operand sets are those of arithmetic.toml.
 # The operand names arrive as $1 and $2, which the engine splices into the line as text.
-# PIKLIB 6.1 and 7.1 have no @IF.
+# The branches are behaviour names, the only form PIKLIB 7.1 takes; inline {...} branches
+# are in condition.toml. PIKLIB 6.1 has no @IF: comparison.runc.* asks the same through a
+# CONDITION, which every engine has.
 
 [defaults]
 tags = ["comparison"]
@@ -141,15 +143,67 @@ OUT:VALUE=
 
 OBJECT=EQUAL
 EQUAL:TYPE=BEHAVIOUR
-EQUAL:CODE={@IF("$1","_","$2","{OUT^SET("T");}","{OUT^SET("F");}");}
+EQUAL:CODE={@IF("$1","_","$2","IS_TRUE","IS_FALSE");}
 
 OBJECT=LESS
 LESS:TYPE=BEHAVIOUR
-LESS:CODE={@IF("$1","<","$2","{OUT^SET("T");}","{OUT^SET("F");}");}
+LESS:CODE={@IF("$1","<","$2","IS_TRUE","IS_FALSE");}
 
 OBJECT=GREATER
 GREATER:TYPE=BEHAVIOUR
-GREATER:CODE={@IF("$1",">","$2","{OUT^SET("T");}","{OUT^SET("F");}");}
+GREATER:CODE={@IF("$1",">","$2","IS_TRUE","IS_FALSE");}
+
+OBJECT=IS_TRUE
+IS_TRUE:TYPE=BEHAVIOUR
+IS_TRUE:CODE={OUT^SET("T");}
+
+OBJECT=IS_FALSE
+IS_FALSE:TYPE=BEHAVIOUR
+IS_FALSE:CODE={OUT^SET("F");}
+
+OBJECT=C_S
+C_S:TYPE=CONDITION
+C_S:OPERAND1=L${s}${l}
+C_S:OPERATOR=${op}
+C_S:OPERAND2=R${s}S
+
+OBJECT=RUNC_S
+RUNC_S:TYPE=BEHAVIOUR
+RUNC_S:CONDITION=C_S
+RUNC_S:CODE={OUT^SET("T");}
+
+OBJECT=C_I
+C_I:TYPE=CONDITION
+C_I:OPERAND1=L${s}${l}
+C_I:OPERATOR=${op}
+C_I:OPERAND2=R${s}I
+
+OBJECT=RUNC_I
+RUNC_I:TYPE=BEHAVIOUR
+RUNC_I:CONDITION=C_I
+RUNC_I:CODE={OUT^SET("T");}
+
+OBJECT=C_D
+C_D:TYPE=CONDITION
+C_D:OPERAND1=L${s}${l}
+C_D:OPERATOR=${op}
+C_D:OPERAND2=R${s}D
+
+OBJECT=RUNC_D
+RUNC_D:TYPE=BEHAVIOUR
+RUNC_D:CONDITION=C_D
+RUNC_D:CODE={OUT^SET("T");}
+
+OBJECT=C_B
+C_B:TYPE=CONDITION
+C_B:OPERAND1=L${s}${l}
+C_B:OPERATOR=${op}
+C_B:OPERAND2=R${s}B
+
+OBJECT=RUNC_B
+RUNC_B:TYPE=BEHAVIOUR
+RUNC_B:CONDITION=C_B
+RUNC_B:CODE={OUT^SET("T");}
 '''
 
 [[case]]
@@ -160,4 +214,15 @@ each.l = ["S", "I", "D", "B"]
 each.r = ["S", "I", "D", "B"]
 steps = [
     "${op}^RUN(\"L${s}${l}\",\"R${s}${r}\")",
+]
+
+[[case]]
+id = "comparison.runc.${op}.set${s}.${l}"
+each.op = ["EQUAL", "LESS", "GREATER"]
+each.s = [1, 2, 3, 4]
+each.l = ["S", "I", "D", "B"]
+each.r = ["S", "I", "D", "B"]
+steps = [
+    'OUT^SET("F")',
+    "RUNC_${r}^RUNC()",
 ]

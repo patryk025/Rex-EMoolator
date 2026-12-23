@@ -161,18 +161,22 @@ def placeholders(texts: list[str]) -> list[str]:
     return list(dict.fromkeys(name for text in texts for name in PLACEHOLDER.findall(text)))
 
 
-def expand(entry: dict, each: dict, where: str) -> list[tuple[str, list[str]]]:
+def expand(entry: dict, each: dict, cnv: str, where: str) -> list[tuple[str, str, list[str]]]:
     """A case with ${name} placeholders: names used in the id give one case per
-    value, names used only in the steps repeat the steps once per value."""
+    value, names used only in the steps repeat the steps once per value. The CNV
+    is one per case, so it can only use names from the id."""
     for name in placeholders([entry["id"], *entry["steps"]]):
         if name not in each:
             raise SystemExit(f"{where}: ${{{name}}} has no values in `each`")
     per_case = placeholders([entry["id"]])
+    for name in placeholders([cnv]):
+        if name not in per_case:
+            raise SystemExit(f"{where}: ${{{name}}} in the CNV is not in the id")
     per_step = [n for n in placeholders(entry["steps"]) if n not in per_case]
     expanded = []
     for outer in combinations(each, per_case):
         steps = [fill(step, outer | inner) for inner in combinations(each, per_step) for step in entry["steps"]]
-        expanded.append((fill(entry["id"], outer), steps))
+        expanded.append((fill(entry["id"], outer), fill(cnv, outer), steps))
     return expanded
 
 
@@ -185,12 +189,13 @@ def load_cases(directory: Path = CASES_DIR) -> list[Case]:
         defaults = document.get("defaults", {})
         for entry in document.get("case", []):
             each = defaults.get("each", {}) | entry.get("each", {})
-            for case_id, steps in expand(entry, each, f"{path.name}: {entry['id']}"):
+            template = entry.get("cnv", defaults.get("cnv", "")).strip("\n") + "\n"
+            for case_id, cnv, steps in expand(entry, each, template, f"{path.name}: {entry['id']}"):
                 case = Case(
                     id=case_id,
                     description=entry.get("description", ""),
                     tags=entry.get("tags", defaults.get("tags", [])),
-                    cnv=entry.get("cnv", defaults.get("cnv", "")).strip("\n") + "\n",
+                    cnv=cnv,
                     steps=steps,
                     read=entry.get("read", defaults.get("read", [])),
                     source=path.name,

@@ -1,0 +1,69 @@
+# RANDOM, the object every scene has without declaring it. The numbers differ from run to
+# run, so the cases only use calls with one possible result, or read what every draw shares.
+
+[defaults]
+tags = ["random"]
+read = ["N"]
+cnv = '''
+OBJECT=N
+N:TYPE=INTEGER
+N:VALUE=-1
+
+OBJECT=A
+A:TYPE=ARRAY
+'''
+
+[[case]]
+id = "random.get.one-value"
+description = "GET(range) draws from 0 up to range-1, GET(offset,range) adds the offset; a range of 1 leaves one value."
+steps = ["RANDOM^GET(1)", "RANDOM^GET(5,1)", "RANDOM^GET(-5,1)", "N^SET(RANDOM^GET(7,1))"]
+
+[[case]]
+id = "random.get.whole-range"
+description = "Forty draws of GET(2) and GET(3,2): the largest and smallest value seen."
+read = ["LOW", "HIGH"]
+cnv = '''
+OBJECT=LOW
+LOW:TYPE=INTEGER
+LOW:VALUE=99
+
+OBJECT=HIGH
+HIGH:TYPE=INTEGER
+HIGH:VALUE=-99
+
+OBJECT=X
+X:TYPE=INTEGER
+X:VALUE=0
+
+OBJECT=UP
+UP:TYPE=BEHAVIOUR
+UP:CODE={HIGH^SET(X);}
+
+OBJECT=DOWN
+DOWN:TYPE=BEHAVIOUR
+DOWN:CODE={LOW^SET(X);}
+
+OBJECT=NOTE
+NOTE:TYPE=BEHAVIOUR
+NOTE:CODE={@IF("X",">","HIGH","UP","");@IF("X","<","LOW","DOWN","");}
+
+OBJECT=DRAW1
+DRAW1:TYPE=BEHAVIOUR
+DRAW1:CODE={X^SET(RANDOM^GET(2));NOTE^RUN();}
+
+OBJECT=DRAW2
+DRAW2:TYPE=BEHAVIOUR
+DRAW2:CODE={X^SET(RANDOM^GET(3,2));NOTE^RUN();}
+'''
+steps = ["DRAW1^RUNLOOPED(0,40)", "LOW^SET(99)", "HIGH^SET(-99)", "DRAW2^RUNLOOPED(0,40)"]
+
+[[case]]
+id = "random.getplenty.unique"
+description = "GETPLENTY(array,count,offset,range,TRUE) with count = range is a permutation, so the size and the sum are known."
+steps = ['RANDOM^GETPLENTY("A",4,10,4,TRUE)', "A^GETSIZE()", "A^GETSUMVALUE()", "A^CONTAINS(10)", "A^CONTAINS(13)", "A^CONTAINS(14)"]
+
+[[case]]
+id = "random.getplenty.repeated"
+description = "Without uniqueness, from a range of one value; a second call shows whether the array is emptied first."
+read = ["A"]
+steps = ['RANDOM^GETPLENTY("A",3,7,1,FALSE)', 'RANDOM^GETPLENTY("A",2,5,1,FALSE)', "A^GETSIZE()"]

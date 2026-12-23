@@ -2,7 +2,7 @@
 # by <ms> and runs one CXTimer::domodal, the call a game makes once per frame.
 # So a step is one frame that took <ms>, and a timer fires at most once in it.
 # The emulator side moves its engine clock by the same amount and runs one
-# frame of timers. 7.2 and later only: PIKLIB 6.1/7.1 have no stand-in window.
+# frame of timers.
 #
 # Each case has a single timer, so what one fires is not mixed with another.
 
