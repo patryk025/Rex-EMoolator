@@ -1,0 +1,387 @@
+# Descriptions of the differences between the emulator and the original engines, for the page
+# docs/{pl,en}/emulator/divergences.md. tools/refresh_method_map.py joins them with the results.
+#
+# A method that no longer differs drops off the page by itself, and one that starts to differ
+# shows up with an example picked from the results, in the group "Other", until it is described
+# here. `case`, `step` (from 0) and `family` choose the example; when it no longer shows a
+# difference, another one is picked and the note is left out.
+
+[[group]]
+id = "array"
+pl = 'Typ elementu w ARRAY'
+en = 'Element type in ARRAY'
+text_pl = 'Oryginał liczy w typie elementu, a emulator zawsze na DOUBLE.'
+text_en = 'The original calculates in the type of the element, the emulator always in DOUBLE.'
+
+[[group]]
+id = "type"
+pl = 'Typ zwracanej wartości'
+en = 'Type of the returned value'
+text_pl = 'Wartość jest ta sama, inny jest tylko jej typ.'
+text_en = 'The value is the same, only its type differs.'
+
+[[group]]
+id = "none"
+pl = 'Odczyt spoza zakresu'
+en = 'Reading out of range'
+text_pl = 'Oryginał zwraca tekst „NULL”, a emulator nic.'
+text_en = 'The original returns the text "NULL", the emulator nothing.'
+
+[[group]]
+id = "string"
+pl = 'Operacje na tekście'
+en = 'Text operations'
+text_pl = 'Argumenty znaczą co innego albo starsze silniki je pomijają.'
+text_en = 'The arguments mean something else, or older engines skip them.'
+
+[[group]]
+id = "db"
+pl = 'Baza danych'
+en = 'Database'
+text_pl = 'Numer wiersza, liczba wierszy i znak końca linii.'
+text_en = 'Row number, row count and the end-of-line character.'
+
+[[group]]
+id = "rule"
+pl = 'Inna zasada działania metody'
+en = 'A different rule'
+text_pl = 'Tu różni się samo znaczenie wywołania.'
+text_en = 'Here the meaning of the call itself differs.'
+
+[[group]]
+id = "text"
+pl = 'Zapis wartości na starych silnikach'
+en = 'How old engines write values'
+text_pl = 'Piklib 6.1 i 7.1 inaczej zamieniają liczby i wartości logiczne na tekst.'
+text_en = 'Piklib 6.1 and 7.1 turn numbers and logical values into text differently.'
+
+[[group]]
+id = "edge"
+pl = 'Skrajne liczby'
+en = 'Extreme numbers'
+text_pl = 'Zero, wartości ujemne, przepełnienie i precyzja.'
+text_en = 'Zero, negative values, overflow and precision.'
+
+[[difference]]
+method = "ARRAY.ADDAT"
+group = "array"
+case = "array.at.string-element"
+step = 1
+family = "Piklib 8"
+pl = 'Do tekstu oryginał dokleja, emulator dodaje jak do liczby.'
+en = 'On a text element the original appends; the emulator adds as if it were a number.'
+
+[[difference]]
+method = "ARRAY.SUBAT"
+group = "array"
+case = "array.at.integer"
+step = 3
+family = "Piklib 8"
+pl = 'Element INTEGER ma pozostać INTEGER.'
+en = 'An INTEGER element has to stay INTEGER.'
+
+[[difference]]
+method = "ARRAY.MULAT"
+group = "array"
+case = "array.at.double-argument"
+step = 1
+family = "Piklib 8"
+pl = 'Element INTEGER ma pozostać INTEGER, także po mnożeniu przez DOUBLE.'
+en = 'An INTEGER element has to stay INTEGER, also when multiplied by a DOUBLE.'
+
+[[difference]]
+method = "ARRAY.MODAT"
+group = "array"
+case = "array.at.modulo-of-double"
+step = 1
+family = "Piklib 8"
+pl = 'Oryginał ucina ułamek przed resztą z dzielenia.'
+en = 'The original drops the fraction before taking the remainder.'
+
+[[difference]]
+method = "ARRAY.SUM"
+group = "array"
+case = "array.whole.sum"
+step = 1
+family = "Piklib 8"
+pl = 'Każdy element zachowuje swój typ, a do tekstu liczba jest doklejana.'
+en = 'Every element keeps its type, and to a text the number is appended.'
+
+[[difference]]
+method = "ARRAY.ADD"
+group = "rule"
+case = "array.onchanged.LOUD"
+step = 0
+family = "Piklib 8"
+pl = 'Z SENDONCHANGE=TRUE dodanie elementów wywołuje ONCHANGED, a w emulatorze nie. Na 7.1 różni się też zapis DOUBLE.'
+en = 'With SENDONCHANGE=TRUE adding elements runs ONCHANGED; in the emulator it does not. Piklib 7.1 also writes DOUBLE differently.'
+
+[[difference]]
+method = "ARRAY.CHANGEAT"
+group = "text"
+case = "array.changeat.replaces"
+step = 3
+family = "Piklib 7.1"
+pl = 'Piklib 7.1 zapisuje DOUBLE z dwoma miejscami po przecinku, a nie z pięcioma.'
+en = 'Piklib 7.1 writes DOUBLE with two decimal places, not five.'
+
+[[difference]]
+method = "DOUBLE.SET"
+group = "text"
+case = "double.to-integer.conversion"
+step = 0
+family = "Piklib 6.1"
+pl = 'Piklib 6.1 zwraca „00” dla każdej sprawdzonej liczby.'
+en = 'Piklib 6.1 returns "00" for every number tested.'
+
+[[difference]]
+method = "CONDITION.CHECK"
+group = "text"
+case = "condition.check-handlers"
+step = 3
+family = "Piklib 6.1"
+pl = 'Piklib 6.1 pisze wartości logiczne małymi literami.'
+en = 'Piklib 6.1 writes logical values in lower case.'
+
+[[difference]]
+method = "DOUBLE.COSINUS"
+group = "edge"
+case = "double.vectors.cosinus"
+step = 7
+family = "Piklib 8"
+pl = 'Wynik bliski zera ma inną liczbę cyfr.'
+en = 'A result close to zero has a different number of digits.'
+
+[[difference]]
+method = "DOUBLE.DIV"
+group = "edge"
+case = "double.div.by-zero"
+step = 0
+family = "Piklib 8"
+pl = 'Dzielenie przez zero daje nieskończoność, emulator zostawia starą wartość.'
+en = 'Division by zero gives infinity; the emulator keeps the old value.'
+
+[[difference]]
+method = "DOUBLE.LOG"
+group = "edge"
+case = "double.vectors.log"
+step = 1
+family = "BlooMoo"
+pl = 'Logarytm liczby ujemnej, wynik zależy od wydania BlooMoo.'
+en = 'The logarithm of a negative number; the result depends on the BlooMoo build.'
+
+[[difference]]
+method = "DOUBLE.SGN"
+group = "edge"
+case = "double.vectors.sgn"
+step = 13
+family = "Piklib 8"
+pl = 'Bardzo mała liczba liczy się jako zero.'
+en = 'A very small number counts as zero.'
+
+[[difference]]
+method = "DOUBLE.SQRT"
+group = "edge"
+case = "double.sqrt-forms"
+step = 2
+family = "Piklib 8"
+pl = 'Oryginał ignoruje argument i pierwiastkuje samą zmienną (tu 4). Emulator pierwiastkuje argument.'
+en = 'The original ignores the argument and takes the root of the variable itself (4 here). The emulator takes the root of the argument.'
+
+[[difference]]
+method = "INTEGER.POWER"
+group = "edge"
+case = "integer.vectors.power"
+step = 15
+family = "BlooMoo"
+pl = 'Przepełnienie zakresu, tylko na części wydań BlooMoo.'
+en = 'Overflow, only on some BlooMoo builds.'
+
+[[difference]]
+method = "ARRAY.LOAD"
+group = "edge"
+case = "array.file.double-precision"
+step = 2
+family = "Piklib 8"
+pl = 'Po zapisie i odczycie DOUBLE ma inną precyzję i zakres.'
+en = 'After saving and loading, a DOUBLE has a different precision and range.'
+
+[[difference]]
+method = "ARRAY.GET"
+group = "none"
+case = "array.get.past-the-end"
+step = 1
+family = "Piklib 8"
+pl = 'Poza zakresem oryginał zwraca tekst „NULL”.'
+en = 'Out of range the original returns the text "NULL".'
+
+[[difference]]
+method = "MULTIARRAY.GET"
+group = "none"
+case = "multiarray.get.unset"
+step = 1
+family = "Piklib 8"
+pl = 'Pusta komórka to też tekst „NULL”.'
+en = 'An empty cell is the text "NULL" as well.'
+
+[[difference]]
+method = "INTEGER.SET"
+group = "type"
+case = "class.new-and-call"
+step = 2
+family = "Piklib 8"
+pl = 'Metoda klasy oddaje wynik jako STRING, nie INTEGER. Na 6.1 i 7.1 różni się też stan, z innych przyczyn (konwersja DOUBLE, REMOVEBEHAVIOUR).'
+en = 'A class method gives its result back as STRING, not INTEGER. On 6.1 and 7.1 the state differs too, for other reasons (DOUBLE conversion, REMOVEBEHAVIOUR).'
+
+[[difference]]
+method = "INTEGER.INC"
+group = "type"
+case = "class.new-and-call"
+step = 4
+family = "Piklib 8"
+pl = 'Ta sama przyczyna: wynik metody klasy to STRING.'
+en = 'The same cause: the result of a class method is a STRING.'
+
+[[difference]]
+method = "CLASS.NEW"
+group = "type"
+case = "class-scope.new-in-method"
+step = 1
+family = "Piklib 8"
+pl = 'Ta sama przyczyna: wynik metody klasy to STRING.'
+en = 'The same cause: the result of a class method is a STRING.'
+
+[[difference]]
+method = "ARRAY.GETSUMVALUE"
+group = "type"
+case = "array.aggregate.on-empty"
+step = 2
+family = "Piklib 8"
+pl = 'Suma jest typu INTEGER, gdy takie są wszystkie elementy, a także dla pustej tablicy, a nie DOUBLE.'
+en = 'The sum is an INTEGER when all elements are, and for an empty array, not a DOUBLE.'
+
+[[difference]]
+method = "DATABASE.GETCURSORPOS"
+group = "db"
+case = "database.find.leaves-the-cursor"
+step = 3
+family = "Piklib 8"
+pl = 'FIND nie przesuwa numeru zwracanego przez GETCURSORPOS.'
+en = 'FIND does not move the number that GETCURSORPOS returns.'
+
+[[difference]]
+method = "DATABASE.GETROWSNO"
+group = "db"
+case = "database.load.rows"
+step = 4
+family = "Piklib 8"
+pl = 'Drugi LOAD tego samego pliku dokłada wiersze, a emulator je zastępuje.'
+en = 'A second LOAD of the same file adds rows; the emulator replaces them.'
+
+[[difference]]
+method = "STRUCT.GETFIELD"
+group = "db"
+case = "database.select.getfield"
+step = 5
+family = "Piklib 7.2"
+pl = 'Na 7.2 ostatnie pole zachowuje znak końca linii.'
+en = 'On 7.2 the last field keeps the end-of-line character.'
+
+[[difference]]
+method = "STRING.SET"
+group = "string"
+case = "array.as-a-value"
+step = 1
+family = "Piklib 8"
+pl = 'Tablica jako argument daje swoją nazwę, nie pierwszy element. Osobno różni się odczyt pól STRUCT.'
+en = 'An array as the argument gives its name, not its first element. Reading STRUCT fields differs separately.'
+
+[[difference]]
+method = "STRING.CUT"
+group = "string"
+case = "string.sub-and-cut"
+step = 4
+family = "Piklib 8"
+pl = 'Długość zero zostawia resztę tekstu, emulator czyści całość.'
+en = 'A length of zero leaves the rest of the text; the emulator clears it all.'
+
+[[difference]]
+method = "STRING.REPLACEAT"
+group = "string"
+case = "string.replaceat-changeat"
+step = 0
+family = "Piklib 8"
+pl = 'Oryginał wstawia drugi argument jako tekst, a trzeci pomija.'
+en = 'The original inserts the second argument as text and skips the third.'
+
+[[difference]]
+method = "STRING.SUB"
+group = "string"
+case = "string.sub-and-cut"
+step = 0
+family = "Piklib 7.1"
+pl = 'Na 6.1 i 7.1 tekst się nie zmienia.'
+en = 'On 6.1 and 7.1 the text does not change.'
+
+[[difference]]
+method = "STRING.GET"
+group = "string"
+case = "string.get-substring"
+step = 5
+family = "Piklib 8"
+pl = 'Ujemny indeks czyta bajt sprzed tekstu, więc wynik może być przypadkowy.'
+en = 'A negative index reads the byte before the text, so the result may be accidental.'
+
+[[difference]]
+method = "INTEGER.RESETINI"
+group = "rule"
+case = "object.resetini.no-toini"
+step = 1
+family = "Piklib 8"
+pl = 'Bez TOINI metoda nic nie robi.'
+en = 'Without TOINI the method does nothing.'
+
+[[difference]]
+method = "INTEGER.LENGTH"
+group = "rule"
+case = "integer.length"
+step = 0
+family = "Piklib 8"
+pl = 'Oryginał zeruje zmienną i zwraca wynik jako DOUBLE, a emulator zapisuje wynik w zmiennej.'
+en = 'The original zeroes the variable and returns the result as DOUBLE; the emulator stores the result in the variable.'
+
+[[difference]]
+method = "INTEGER.ABS"
+group = "rule"
+case = "integer.abs"
+step = 0
+family = "Piklib 6.1"
+pl = 'Piklib 6.1 zostawia zmienną bez zmian.'
+en = 'Piklib 6.1 leaves the variable unchanged.'
+
+[[difference]]
+method = "ARRAY.INSERTAT"
+group = "rule"
+case = "array.insertat.middle"
+step = 4
+family = "BlooMoo"
+pl = 'Od Nemo nie da się wstawić za ostatnim elementem.'
+en = 'From Nemo on, nothing can be inserted after the last element.'
+
+[[difference]]
+method = "BEHAVIOUR.RUNC"
+group = "text"
+case = "comparison.runc.EQUAL.set1.D"
+step = 1
+family = "Piklib 6.1"
+pl = 'Piklib 6.1 czyta DOUBLE z tekstu jako zero, więc warunek z takim operandem wychodzi inaczej.'
+en = 'Piklib 6.1 reads a DOUBLE from text as zero, so a condition with such an operand comes out differently.'
+
+[[difference]]
+method = "ARRAY.CONTAINS"
+group = "text"
+case = "random.getplenty.unique"
+step = 3
+family = "Piklib 6.1"
+pl = 'Piklib 6.1 pisze wartości logiczne małymi literami.'
+en = 'Piklib 6.1 writes logical values in lower case.'

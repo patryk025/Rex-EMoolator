@@ -45,9 +45,11 @@ theme:
 
 extra_css:
   - assets/method-map/method-map.css
+  - assets/method-map/crosscheck.css
 
 extra_javascript:
   - assets/method-map/method-map.js
+  - assets/method-map/crosscheck.js
 
 markdown_extensions:
   - admonition
