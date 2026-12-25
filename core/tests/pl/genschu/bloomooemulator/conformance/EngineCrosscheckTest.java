@@ -3,22 +3,33 @@ package pl.genschu.bloomooemulator.conformance;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.ApplicationLogger;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.Graphics;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.JsonWriter;
+import com.badlogic.gdx.utils.TimeUtils;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.TestFactory;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import pl.genschu.bloomooemulator.TestEnvironment;
 import pl.genschu.bloomooemulator.engine.Game;
 import pl.genschu.bloomooemulator.engine.compatibility.Compatibility;
 import pl.genschu.bloomooemulator.engine.compatibility.CompatibilityProfile;
 import pl.genschu.bloomooemulator.engine.compatibility.EngineVariant;
+import pl.genschu.bloomooemulator.engine.config.EngineConfig;
 import pl.genschu.bloomooemulator.engine.filesystem.LocalFileSystem;
+import pl.genschu.bloomooemulator.engine.input.InputManager;
 import pl.genschu.bloomooemulator.engine.time.LegacyClock;
 import pl.genschu.bloomooemulator.engine.trace.TraceRecorder;
+import pl.genschu.bloomooemulator.engine.update.UpdateManager;
 import pl.genschu.bloomooemulator.interpreter.ast.ASTNode;
 import pl.genschu.bloomooemulator.interpreter.ast.ArithmeticNode;
 import pl.genschu.bloomooemulator.interpreter.ast.BlockNode;
@@ -35,6 +46,7 @@ import pl.genschu.bloomooemulator.interpreter.runtime.ExecutionContext;
 import pl.genschu.bloomooemulator.interpreter.values.NullValue;
 import pl.genschu.bloomooemulator.interpreter.values.Value;
 import pl.genschu.bloomooemulator.interpreter.variable.ArrayVariable;
+import pl.genschu.bloomooemulator.interpreter.variable.SceneVariable;
 import pl.genschu.bloomooemulator.interpreter.variable.TimerVariable;
 import pl.genschu.bloomooemulator.interpreter.variable.Variable;
 import pl.genschu.bloomooemulator.interpreter.variable.capabilities.HasInstanceContext;
@@ -50,6 +62,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
@@ -64,6 +77,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.zip.InflaterInputStream;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -225,7 +239,7 @@ class EngineCrosscheckTest {
             notes.add("engine " + status + " in " + recorded.getString("stage", "step " + recordedSteps.size()));
         }
 
-        Observation observed = runOnEmulator(testCase.getString("cnv"), testCase.get("files"), steps, read, profile);
+        Observation observed = runOnEmulator(testCase, steps, read, profile);
         if (observed.error() != null) {
             notes.add("emulator failed at " + (observed.failedStep() < 0 ? "load" : "step " + observed.failedStep()) + ": " + observed.error());
         }
@@ -245,10 +259,11 @@ class EngineCrosscheckTest {
             }
 
             for (String name : read) {
+                if (!isCompared(recorded, name)) continue;
                 stateChecks++;
                 String[] expectedState = pair(step.get("state").get(name));
                 String[] actualState = ran ? observed.states().get(i).get(name) : null;
-                if (ran && Objects.equals(describe(expectedState), describe(actualState))) {
+                if (ran && sameValue(name, expectedState, actualState)) {
                     stateMatched++;
                 } else {
                     mismatches.add("after " + line + ": " + name + " = " + (ran ? describe(actualState) : "<not run>")
@@ -279,13 +294,14 @@ class EngineCrosscheckTest {
     private static List<StepVerdict> compareSteps(JsonValue recorded, Observation observed, List<String> steps, List<String> read) {
         List<StepVerdict> verdicts = new ArrayList<>();
         JsonValue recordedSteps = recorded.get("steps");
+        read = read.stream().filter(name -> isCompared(recorded, name)).toList();
         boolean tainted = observed.failedStep() < 0 && observed.error() != null
                 || !sameState(recorded.get("initial"), observed.initial(), read);
         for (int i = 0; i < steps.size(); i++) {
             List<String> api = i < observed.api().size() ? observed.api().get(i) : List.of();
             JsonValue step = i < recordedSteps.size() ? recordedSteps.get(i) : null;
             StepOutcome outcome;
-            if (step == null || read.stream().anyMatch(name -> !step.get("state").has(name))) {
+            if (step == null || missingState(step, read)) {
                 outcome = tainted ? StepOutcome.TAINTED : StepOutcome.ENGINE_FAILED;
                 tainted = true;
             } else if (tainted) {
@@ -308,13 +324,42 @@ class EngineCrosscheckTest {
     }
 
     private static boolean sameState(JsonValue expected, Map<String, String[]> actual, List<String> read) {
-        return read.stream().allMatch(name ->
-                Objects.equals(describe(pair(expected.get(name))), describe(actual.get(name))));
+        return read.stream().allMatch(name -> sameValue(name, pair(expected.get(name)), actual.get(name)));
+    }
+
+    private static boolean missingState(JsonValue step, List<String> read) {
+        return read.stream().anyMatch(name -> !step.get("state").has(name));
+    }
+
+    /** A read entry with a call, "X^GETFRAME()", made after every step; see is_probe in crosscheck.py. */
+    private static boolean isProbe(String name) {
+        return name.contains("^");
+    }
+
+    /**
+     * An engine that answers a probe with nothing before the first step lacks that getter.
+     * It says nothing about the steps then, although the emulator does answer.
+     */
+    private static boolean isCompared(JsonValue recorded, String name) {
+        JsonValue initial = recorded.get("initial");
+        return !isProbe(name) || !initial.has(name) || !initial.get(name).isNull();
+    }
+
+    /** PIKLIB 6.1 writes logical values in lower case; that is no news in every probe. */
+    private static boolean sameValue(String name, String[] expected, String[] actual) {
+        if (isProbe(name) && expected != null && actual != null && expected[0].equals("BOOL")) {
+            return actual[0].equals("BOOL") && expected[1].equalsIgnoreCase(actual[1]);
+        }
+        return Objects.equals(describe(expected), describe(actual));
     }
 
     private static Map<String, String[]> stateOf(Context context, List<String> read) {
         Map<String, String[]> state = new LinkedHashMap<>();
         for (String name : read) {
+            if (isProbe(name)) {
+                state.put(name, probe(context, name));
+                continue;
+            }
             Variable variable = readable(context, name);
             state.put(name, variable == null ? null
                     : new String[]{typeName(variable.getTypeName()), stateText(variable)});
@@ -322,15 +367,27 @@ class EngineCrosscheckTest {
         return state;
     }
 
+    private static String[] probe(Context context, String call) {
+        try {
+            return pair(execute(context, call));
+        } catch (Exception | AssertionError error) {
+            return new String[]{"ERROR", error.toString()};
+        }
+    }
+
     /**
      * The script API one step ran: TYPE.METHOD for method calls, "@.IF" for statements,
      * "[].+" for the operators written in the step itself (those inside a behaviour's code
-     * are not seen, nor is @CONV there), "TIMER.ONTICK" for a TICK step.
+     * are not seen, nor is @CONV there), "TIMER.ONTICK" for a TICK step, "WINDOW.FRAME"
+     * for one in a scene with a window, where animations and sounds move too, "WINDOW.MOUSE"
+     * for a MOUSE step.
      */
-    private static List<String> apiOf(String line, Set<String> called, Set<String> statements) {
+    private static List<String> apiOf(String line, Set<String> called, Set<String> statements, boolean window) {
         Set<String> api = new LinkedHashSet<>();
         if (TICK_STEP.matcher(line).matches()) {
-            api.add("TIMER.ONTICK");
+            api.add(window ? "WINDOW.FRAME" : "TIMER.ONTICK");
+        } else if (MOUSE_STEP.matcher(line).matches()) {
+            api.add("WINDOW.MOUSE");
         } else {
             try {
                 collectOperators(CodeParser.parseCode("{" + line + ";}"), api);
@@ -390,8 +447,49 @@ class EngineCrosscheckTest {
         return steps;
     }
 
-    private static Observation runOnEmulator(String cnv, JsonValue files, List<String> steps, List<String> read,
+    /** The clock a scene with a window starts at, as in pikhost; 0 would mean "not started" for a sound. */
+    private static final long WINDOW_CLOCK_START = 0x00100000;
+
+    private static Observation runOnEmulator(JsonValue testCase, List<String> steps, List<String> read,
                                              CompatibilityProfile profile) {
+        if (!testCase.getBoolean("window", false)) {
+            return runOnEmulator(testCase, steps, read, profile, new long[]{0});
+        }
+        // SOUND measures how much it has played with the system clock.
+        long[] clock = {WINDOW_CLOCK_START};
+        Input realInput = Gdx.input;
+        Graphics realGraphics = Gdx.graphics;
+        try (MockedStatic<TimeUtils> time = Mockito.mockStatic(TimeUtils.class, Mockito.CALLS_REAL_METHODS)) {
+            time.when(TimeUtils::nanoTime).thenAnswer(call -> clock[0] * 1_000_000L);
+            return runOnEmulator(testCase, steps, read, profile, clock);
+        } finally {
+            Gdx.input = realInput;
+            Gdx.graphics = realGraphics;
+        }
+    }
+
+    /** The game's mouse, moved by MOUSE steps on a screen where one pixel is one pixel of the game. */
+    private static InputManager mouseOn(Game game) {
+        Gdx.input = Mockito.mock(Input.class);
+        InputProcessor[] installed = new InputProcessor[1];
+        Mockito.doAnswer(call -> installed[0] = call.getArgument(0)).when(Gdx.input).setInputProcessor(Mockito.any());
+        Mockito.when(Gdx.input.getInputProcessor()).thenAnswer(call -> installed[0]);
+        Gdx.graphics = Mockito.mock(Graphics.class);
+        Mockito.when(Gdx.graphics.getWidth()).thenReturn(800);
+        Mockito.when(Gdx.graphics.getHeight()).thenReturn(600);
+        Mockito.when(Gdx.graphics.getBackBufferWidth()).thenReturn(800);
+        Mockito.when(Gdx.graphics.getBackBufferHeight()).thenReturn(600);
+        StretchViewport viewport = new StretchViewport(800, 600, new OrthographicCamera());
+        viewport.update(800, 600, true);
+        InputManager input = new InputManager(viewport, game, new EngineConfig());
+        game.setInputManager(input);
+        return input;
+    }
+
+    private static Observation runOnEmulator(JsonValue testCase, List<String> steps, List<String> read,
+                                             CompatibilityProfile profile, long[] clock) {
+        String cnv = testCase.getString("cnv");
+        boolean window = testCase.getBoolean("window", false);
         List<String[]> results = new ArrayList<>();
         List<Map<String, String[]>> states = new ArrayList<>();
         List<Set<String>> called = new ArrayList<>();
@@ -400,14 +498,21 @@ class EngineCrosscheckTest {
         int failedStep = -1;
         Path directory = null;
         // The engine clock moves only on TICK steps, as pikhost's does.
-        long[] clock = {0};
         try {
             Context context = new Context(new ExecutionContext());
             Game game;
+            UpdateManager updates = null;
+            InputManager input = null;
             try {
-                directory = gameDirectory(files);
+                directory = gameDirectory(testCase.get("files"), testCase.get("media"));
                 game = gameOn(directory, () -> clock[0]);
                 context.setGame(game);
+                if (window) {
+                    game.setCurrentSceneContext(context);
+                    updates = new UpdateManager(game, null);
+                    game.setCurrentSceneVariable(new SceneVariable("PIKHOST"));
+                    input = mouseOn(game);
+                }
                 // Only now: a Game installs the profile of its own GameEntry, and this one has none.
                 Compatibility.install(profile);
                 // Plain scripts are decoded with the platform charset, see ScriptDecypher.
@@ -424,9 +529,28 @@ class EngineCrosscheckTest {
                     CALLED.clear();
                     try {
                         Matcher tick = TICK_STEP.matcher(steps.get(i));
+                        Matcher mouse = MOUSE_STEP.matcher(steps.get(i));
                         if (tick.matches()) {
                             clock[0] += Long.parseLong(tick.group(1));
-                            tickTimers(context, game);
+                            if (window) {
+                                input.processLegacyInput();
+                                updates.pulse();
+                            } else {
+                                tickTimers(context, game);
+                            }
+                            results.add(null);
+                        } else if (mouse.matches()) {
+                            InputProcessor processor = Gdx.input.getInputProcessor();
+                            int x = Integer.parseInt(mouse.group(2)), y = Integer.parseInt(mouse.group(3));
+                            switch (mouse.group(1)) {
+                                case "DOWN" -> processor.touchDown(x, y, 0, Input.Buttons.LEFT);
+                                case "UP" -> processor.touchUp(x, y, 0, Input.Buttons.LEFT);
+                                default -> {
+                                    if (input.isMousePressed()) processor.touchDragged(x, y, 0);
+                                    else processor.mouseMoved(x, y);
+                                }
+                            }
+                            input.processLegacyInput();
                             results.add(null);
                         } else {
                             results.add(pair(execute(context, steps.get(i))));
@@ -435,7 +559,9 @@ class EngineCrosscheckTest {
                         failure = error.toString();
                         failedStep = i;
                     }
-                    called.add(new LinkedHashSet<>(CALLED));
+                    Set<String> calledInStep = new LinkedHashSet<>(CALLED);
+                    if (window) calledInStep.removeIf(method -> !isInScript(testCase, method));
+                    called.add(calledInStep);
                     if (failure == null) states.add(stateOf(context, read));
                 }
                 if (!recorder.isActive()) {
@@ -448,7 +574,7 @@ class EngineCrosscheckTest {
             List<Set<String>> statements = statementsOf(trace);
             List<List<String>> api = new ArrayList<>();
             for (int i = 0; i < called.size(); i++) {
-                api.add(apiOf(steps.get(i), called.get(i), statements.get(i)));
+                api.add(apiOf(steps.get(i), called.get(i), statements.get(i), window));
             }
             return new Observation(initial, results, states, api, failure, failedStep);
         } catch (IOException error) {
@@ -461,13 +587,34 @@ class EngineCrosscheckTest {
 
     private static final long TRACE_LIMIT = 256L << 20;
 
+    /**
+     * Whether the case itself calls TYPE.METHOD anywhere. A BUTTON shows and hides its pictures
+     * by calling their methods, which the original does not, so they are no part of the step.
+     */
+    private static boolean isInScript(JsonValue testCase, String method) {
+        String call = "^" + method.substring(method.indexOf('.') + 1) + "(";
+        return testCase.getString("cnv").contains(call)
+                || Stream.of(testCase.get("steps").asStringArray()).anyMatch(step -> step.contains(call));
+    }
+
     /** A clean directory with the case's files, the counterpart of pikhost's working directory. */
-    private static Path gameDirectory(JsonValue files) throws IOException {
+    private static Path gameDirectory(JsonValue files, JsonValue media) throws IOException {
         Path directory = Files.createTempDirectory("crosscheck");
+        // A game with no scene open resolves relative paths under DANE, and sounds in WAVS.
+        Path resources = directory.resolve("DANE");
+        if (files != null || media != null) Files.createDirectory(resources);
+        if (media != null) {
+            for (JsonValue file : media) {
+                Path target = (file.name().toUpperCase(Locale.ROOT).endsWith(".WAV") ? directory.resolve("WAVS") : resources).resolve(file.name());
+                Files.createDirectories(target.getParent());
+                try (InflaterInputStream data = new InflaterInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(file.asString())))) {
+                    Files.write(target, data.readAllBytes());
+                }
+            }
+        }
         if (files != null) {
-            // A game with no scene open resolves relative paths under DANE. Files under
-            // common/ (class definitions in common/classes) belong to $COMMON, next to it.
-            Path resources = Files.createDirectory(directory.resolve("DANE"));
+            // Files under common/ (class definitions in common/classes) belong to $COMMON,
+            // next to DANE.
             for (JsonValue file : files) {
                 boolean common = file.name().replace('\\', '/').toLowerCase(Locale.ROOT).startsWith("common/");
                 Path target = (common ? directory : resources).resolve(file.name());
@@ -507,6 +654,9 @@ class EngineCrosscheckTest {
 
     /** A step "TICK <ms>": the engine clock moves on by ms and one frame of timers runs. */
     private static final Pattern TICK_STEP = Pattern.compile("TICK (\\d+)");
+
+    /** The mouse with its left button, in a scene with a window. */
+    private static final Pattern MOUSE_STEP = Pattern.compile("MOUSE (MOVE|DOWN|UP) (\\d+) (\\d+)");
 
     /** One frame of timers, as UpdateManager.TimerManager runs it: each timer state once, in scheduling order. */
     private static void tickTimers(Context context, Game game) {

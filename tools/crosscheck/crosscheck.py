@@ -18,6 +18,7 @@ it only talks to pikhost.exe over pipes.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import fnmatch
 import hashlib
@@ -30,9 +31,12 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from dataclasses import dataclass, field
+import zlib
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
+
+import media
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -132,9 +136,15 @@ class Case:
     files: dict[str, str] = field(default_factory=dict)
     # Seconds per engine; a case that hangs the engine on purpose sets a short one.
     timeout: float | None = None
+    # A scene with a window (PIKHOST_WINDOW), which types that draw or play need.
+    window: bool = False
+    # Generated binary files, see media.py.
+    media: dict[str, bytes] = field(default_factory=dict)
 
     def digest(self) -> str:
-        parts = [self.cnv, self.steps, self.read] + ([self.files] if self.files else [])
+        parts = [self.cnv, self.steps, self.read] + ([self.files] if self.files else []) \
+            + ([{"window": True, "media": {name: hashlib.sha1(data).hexdigest() for name, data in self.media.items()}}]
+               if self.window else [])
         payload = json.dumps(parts, ensure_ascii=False)
         return hashlib.sha1(payload.encode("utf-8")).hexdigest()
 
@@ -142,7 +152,9 @@ class Case:
         described = {"id": self.id, "description": self.description, "tags": self.tags,
                      "source": self.source, "digest": self.digest(),
                      "cnv": self.cnv, "steps": self.steps, "read": self.read}
-        return described | ({"files": self.files} if self.files else {})
+        return described | ({"files": self.files} if self.files else {}) \
+            | ({"window": True, "media": {name: base64.b64encode(zlib.compress(data, 9)).decode("ascii")
+                                          for name, data in self.media.items()}} if self.window else {})
 
 
 PLACEHOLDER = re.compile(r"\$\{(\w+)}")
@@ -180,6 +192,10 @@ def expand(entry: dict, each: dict, cnv: str, where: str) -> list[tuple[str, str
     return expanded
 
 
+def built(specs: dict) -> dict[str, bytes]:
+    return {name: media.build(name, spec) for name, spec in specs.items()}
+
+
 def load_cases(directory: Path = CASES_DIR) -> list[Case]:
     cases: list[Case] = []
     seen: set[str] = set()
@@ -201,7 +217,11 @@ def load_cases(directory: Path = CASES_DIR) -> list[Case]:
                     source=path.name,
                     files=entry.get("files", defaults.get("files", {})),
                     timeout=entry.get("timeout", defaults.get("timeout")),
+                    window=entry.get("window", defaults.get("window", False)),
+                    media=built(entry.get("media", defaults.get("media", {}))),
                 )
+                if case.media and not case.window:
+                    raise SystemExit(f"{case.id}: media needs window = true")
                 if case.id in seen:
                     raise SystemExit(f"{path.name}: duplicate case id {case.id}")
                 for step in case.steps:
@@ -242,7 +262,17 @@ def parse_value(payload: str):
 
 
 def run_case(engine: Engine, case: Case, workdir: Path) -> dict:
-    """Runs one case in a fresh pikhost process; a crash only loses this case."""
+    """Runs one case in a fresh pikhost process; a crash only loses this case.
+
+    An engine that loops is reported by pikhost itself, with the address. A timeout without
+    one is the computer stalling a process, seen about once in 25000 runs, so it runs again."""
+    result = run_case_once(engine, case, workdir)
+    if result["status"] == "timeout" and "hang" not in result:
+        result = run_case_once(engine, case, workdir)
+    return result
+
+
+def run_case_once(engine: Engine, case: Case, workdir: Path) -> dict:
     if not PIKHOST.is_file():
         raise SystemExit(f"{PIKHOST} not found - run tools/pikhost/build.ps1 first")
     # The CNV loader takes an ANSI path, so the file lives in an ASCII temp dir. Each run
@@ -254,20 +284,25 @@ def run_case(engine: Engine, case: Case, workdir: Path) -> dict:
         # A name may have folders: classes are read from common/classes under the working directory.
         (case_dir / name).parent.mkdir(parents=True, exist_ok=True)
         (case_dir / name).write_bytes(text.replace("\n", "\r\n").encode(ENGINE_ENCODING))
+    for name, data in case.media.items():
+        (case_dir / name).write_bytes(data)
     cnv_path = case_dir / "case.cnv"
     cnv_path.write_bytes(case.cnv.encode(ENGINE_ENCODING))
 
     commands = [f"LOAD {cnv_path}"]
-    commands += [f"GET {name}" for name in case.read]
+    commands += [query(name) for name in case.read]
     for step in case.steps:
-        commands.append(step if is_tick(step) else f"RUN {step}")
-        commands += [f"GET {name}" for name in case.read]
+        commands.append(step if is_host_step(step) else f"RUN {step}")
+        commands += [query(name) for name in case.read]
     commands.append("QUIT")
     payload = ("\n".join(commands) + "\n").encode(ENGINE_ENCODING)
 
     # pikhost's own watchdog fires first, so a hang reports where the engine loops.
     timeout = case.timeout or CASE_TIMEOUT
     environment = dict(os.environ, PIKHOST_HANG=f"{max(timeout - 2, timeout * 0.6):g}")
+    environment.pop("PIKHOST_WINDOW", None)
+    if case.window:
+        environment["PIKHOST_WINDOW"] = "1"
     try:
         completed = subprocess.run([str(PIKHOST), str(engine.path.resolve())], input=payload, cwd=case_dir,
                                    capture_output=True, timeout=timeout, env=environment)
@@ -295,13 +330,25 @@ def ended_early(exit_code: int | None) -> str:
     return f"pikhost ended early ({exit_code:#010x}{', ' + reason if reason else ''})"
 
 
-TICK_STEP = re.compile(r"TICK \d+")
+def is_probe(name: str) -> bool:
+    """A `read` entry is an object, or a call such as "X^GETFRAME()" made after every step.
+    A probe shows the state of an object whose text says nothing, so the step before it
+    is what a difference tells about; it has to be a call without side effects."""
+    return "^" in name
 
 
-def is_tick(step: str) -> bool:
+def query(name: str) -> str:
+    return f"RUN {name}" if is_probe(name) else f"GET {name}"
+
+
+HOST_STEP = re.compile(r"TICK \d+|MOUSE (MOVE|DOWN|UP) \d+ \d+")
+
+
+def is_host_step(step: str) -> bool:
     """A step "TICK <ms>" is not a script line: pikhost moves the engine clock
-    by <ms> and runs one timer frame (TIMER ONTICK fires in it). It has no result."""
-    return TICK_STEP.fullmatch(step) is not None
+    by <ms> and runs one timer frame (TIMER ONTICK fires in it). "MOUSE MOVE|DOWN|UP <x> <y>"
+    is the mouse, with its left button, in a scene with a window. They have no result."""
+    return HOST_STEP.fullmatch(step) is not None
 
 
 def interpret(case: Case, lines: list[str], timed_out: bool, exit_code: int | None = None) -> dict:
@@ -344,7 +391,7 @@ def interpret(case: Case, lines: list[str], timed_out: bool, exit_code: int | No
 
     def read_state(target: dict) -> bool:
         for name in case.read:
-            reply = next_reply("VAL ")
+            reply = next_reply("RES " if is_probe(name) else "VAL ")
             if reply is None:
                 return False
             target[name] = parse_value(reply)
@@ -365,11 +412,11 @@ def interpret(case: Case, lines: list[str], timed_out: bool, exit_code: int | No
         return done()
     for index, line in enumerate(case.steps):
         step: dict = {"result": None, "state": {}}
-        reply = next_reply("OK" if is_tick(line) else "RES ")
+        reply = next_reply("OK" if is_host_step(line) else "RES ")
         if reply is None:
             result["stage"] = f"step {index}"
             return done()
-        step["result"] = None if is_tick(line) else parse_value(reply)
+        step["result"] = None if is_host_step(line) else parse_value(reply)
         result["steps"].append(step)
         if not read_state(step["state"]):
             return done()
@@ -381,9 +428,9 @@ def interpret(case: Case, lines: list[str], timed_out: bool, exit_code: int | No
 PROBE = Case("probe", "", [], "OBJECT=A\nA:TYPE=INTEGER\nA:VALUE=1\n", ["A^ADD(1)"], ["A"], "")
 
 
-def probe(engine: Engine, workdir: Path) -> str | None:
+def probe(engine: Engine, workdir: Path, window: bool = False) -> str | None:
     """Why pikhost cannot drive this engine, or None when it can."""
-    r = run_case(engine, PROBE, workdir)
+    r = run_case(engine, replace(PROBE, window=window), workdir)
     if r["status"] == "ok" and r["steps"] and r["steps"][0]["state"].get("A") == ["INTEGER", "2"]:
         return None
     where = r.get("stage", "step")
@@ -397,13 +444,14 @@ def run_matrix(engines: list[Engine], cases: list[Case], progress=True) -> dict:
         workdir = Path(temp)
         for engine in engines:
             engine.unsupported = probe(engine, workdir)
+            # Three PIKLIB 8 builds open files through the window, so they only run with one.
+            window_only = bool(engine.unsupported) and not probe(engine, workdir, window=True)
             if progress:
                 state = f"UNSUPPORTED - {engine.unsupported}" if engine.unsupported else f"{len(engine.games)} games"
                 print(f"  {engine.id} ({state})", file=sys.stderr)
-            if engine.unsupported:
-                continue
             for case in cases:
-                results[case.id][engine.id] = run_case(engine, case, workdir)
+                if not engine.unsupported or (window_only and case.window):
+                    results[case.id][engine.id] = run_case(engine, case, workdir)
     return results
 
 
