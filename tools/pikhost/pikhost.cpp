@@ -15,6 +15,7 @@
 //                   "I|V" reads V of the class instance I (7.2+), its own
 //                   objects only; segments nest ("I|J|V")
 //   TICK <ms>       advance the engine clock, run one timer frame
+//   MOUSE <what> <x> <y>   with a window: MOVE, or DOWN and UP of the left button
 //                                                          -> OK | ERR <why>
 //   QUIT
 //
@@ -614,9 +615,21 @@ static void skipRedraw()
 
 static BOOL WINAPI noMessage(LPMSG, HWND, UINT, UINT, UINT) { return FALSE; }
 
+// The cursor of the engine; the real one belongs to whoever sits at the computer.
+static POINT g_cursor;
+static BOOL WINAPI fakeSetCursorPos(int x, int y) { g_cursor.x = x; g_cursor.y = y; return TRUE; }
+static BOOL WINAPI fakeGetCursorPos(POINT *out) { *out = g_cursor; return TRUE; }
+static BOOL WINAPI fakeClipCursor(const RECT *) { return TRUE; }
+static int WINAPI fakeShowCursor(BOOL) { return 0; }
+
 static void hookDevices()
 {
-    hookImport(GetProcAddress(GetModuleHandleA("user32.dll"), "PeekMessageA"), noMessage);
+    HMODULE user = GetModuleHandleA("user32.dll");
+    hookImport(GetProcAddress(user, "PeekMessageA"), noMessage);
+    hookImport(GetProcAddress(user, "SetCursorPos"), fakeSetCursorPos);
+    hookImport(GetProcAddress(user, "GetCursorPos"), fakeGetCursorPos);
+    hookImport(GetProcAddress(user, "ClipCursor"), fakeClipCursor);
+    hookImport(GetProcAddress(user, "ShowCursor"), fakeShowCursor);
     HMODULE kernel = GetModuleHandleA("kernel32.dll"), winmm = GetModuleHandleA("winmm.dll");
     hookImport(GetProcAddress(GetModuleHandleA("ddraw.dll"), "DirectDrawCreateEx"), fakeDirectDrawCreateEx);
     hookImport(GetProcAddress(GetModuleHandleA("dsound.dll"), (LPCSTR)11), fakeDirectSoundCreate8);
@@ -833,6 +846,28 @@ static void initHiResTimer()
     trace("CHiResTimer", timer);
 }
 
+// What the engine's own mouse polling calls for an event (CDXMouse::flushSignals from
+// PIKLIB 8 on, the window procedure before it).
+static void commandMouse(const char *arguments)
+{
+    char what[8] = "";
+    int x = 0, y = 0;
+    const char *function = 0;
+    if (sscanf(arguments, "%7s %d %d", what, &x, &y) == 3)
+        function = strcmp(what, "MOVE") == 0 ? "?OnMouseMove@CWindow"
+                 : strcmp(what, "DOWN") == 0 ? "?OnLButtonDown@CWindow"
+                 : strcmp(what, "UP") == 0 ? "?OnLButtonUp@CWindow" : 0;
+    if (!function || !g_window) {
+        puts(g_window ? "ERR MOUSE MOVE|DOWN|UP x y" : "ERR no window");
+        return;
+    }
+    g_cursor.x = x;
+    g_cursor.y = y;
+    DWORD words[] = { (DWORD)x, (DWORD)y, 0 };      // CXPoint, and 0: not from the non-client area
+    callThis(require(function), g_window, words, 3);
+    puts("OK");
+}
+
 static void commandTick(const char *ms)
 {
     if (!g_clock) {
@@ -902,6 +937,8 @@ static void *constructScenes()
     return application;
 }
 
+static void __fastcall noBackground(void *) {}
+
 template <int Size> static void constructUnit(void *unit)
 {
     typedef void *(__fastcall * Ctor)(void *, void *, void *, XStr<Size>);
@@ -922,6 +959,29 @@ static void setSceneUnit()
     if (FARPROC set = find("?setUnit@CMC_Scene")) ((void(__fastcall *)(void *, void *, void *))set)(g_scene, 0, unit);
     else if (field > 0) *(void **)((BYTE *)g_scene + field) = unit;
     trace("scene unit", unit);
+
+    // What starting a scene does: the unit becomes active, without which no button reacts,
+    // and listens to the mouse, which is how dragging works.
+    const char *name = 0;
+    FARPROC initialize = find("?initialize@CUnit6", 0, 0, &name);
+    if (!initialize) return;
+    DWORD words[3] = { 0, (DWORD)g_scene, 0 };      // [data of the unit,] scene, previous scene
+    bool withData = strstr(name, "PAVCUnitData") != 0;
+    if (withData) words[0] = (DWORD)alloc(0x400);
+    // It also loads the background, which a case does not have; one PIKLIB 8 build crashes then.
+    void ***table = (void ***)unit, **original = *table, *copy[0x60];
+    BYTE *background = (BYTE *)find("?setBackground@CUnit6", "UAEXXZ");
+    for (int i = 0; background && i < 0x60 && !IsBadReadPtr(original + i, sizeof(void *)); ++i) {
+        copy[i] = original[i];
+        if (IsBadReadPtr(original[i], 5) || skipJump((BYTE *)original[i]) != skipJump(background)) continue;
+        copy[i] = (void *)noBackground;
+        *table = copy;
+    }
+    callThis(initialize, unit, words + !withData, 2 + withData);
+    *table = original;
+    // Done after the first redraw of a scene; before it a button does not light up.
+    if (FARPROC update = find("?onInitialUpdate@CUnit6")) callThis(update, unit, 0, 0);
+    trace("unit initialized");
 }
 
 // The scene gets an empty application container above it, as in a game.
@@ -1192,6 +1252,7 @@ static bool dispatch(char *line)
         else if (strncmp(line, "RUN ", 4) == 0) commandRun(line + 4);
         else if (strncmp(line, "GET ", 4) == 0) commandGet(line + 4);
         else if (strncmp(line, "TICK ", 5) == 0) commandTick(line + 5);
+        else if (strncmp(line, "MOUSE ", 6) == 0) commandMouse(line + 6);
         else if (strcmp(line, "QUIT") == 0) return false;
         else printf("ERR unknown command\n");
     } __except (reportCrash(GetExceptionInformation())) {
