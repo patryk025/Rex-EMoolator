@@ -1,0 +1,92 @@
+# SOUND in a scene with a window (see animo.toml). LINE.WAV takes 300 ms, LONG.WAV 600 ms;
+# pikhost's sound device plays by the clock of the TICK steps. PIKLIB 6.1 and 7.1 have no
+# ISPLAYING, so there only the signal cases tell something.
+
+[defaults]
+tags = ["sound"]
+window = true
+read = ["X^ISPLAYING()"]
+cnv = '''
+OBJECT=X
+X:TYPE=SOUND
+X:FILENAME=LINE.WAV
+'''
+media."LINE.WAV" = { ms = 300 }
+media."LONG.WAV" = { ms = 600 }
+
+[[case]]
+id = "sound.play"
+steps = ["X^PLAY()", "TICK 100", "TICK 100", "TICK 150", "TICK 100"]
+
+[[case]]
+id = "sound.stop"
+steps = ["X^PLAY()", "TICK 100", "X^STOP()", "TICK 100", "X^PLAY()", "TICK 200", "X^STOP(FALSE)", "TICK 10"]
+
+[[case]]
+id = "sound.play.again"
+description = "PLAY in the middle starts the recording over."
+steps = ["X^PLAY()", "TICK 200", "X^PLAY()", "TICK 200", "TICK 200"]
+
+[[case]]
+id = "sound.pause-resume"
+steps = ["X^PLAY()", "TICK 200", "X^PAUSE()", "TICK 500", "X^RESUME()", "TICK 50", "TICK 100", "TICK 50"]
+
+[[case]]
+id = "sound.setfreq"
+description = "Half the frequency: the same recording takes twice as long."
+steps = ["X^PLAY()", "X^SETFREQ(11025)", "TICK 200", "TICK 200", "TICK 150", "TICK 100"]
+
+[[case]]
+id = "sound.load"
+steps = ['X^LOAD("LONG.WAV")', "X^PLAY()", "TICK 200", "TICK 200", "TICK 150", "TICK 100"]
+
+[[case]]
+id = "sound.missing-file"
+cnv = '''
+OBJECT=X
+X:TYPE=SOUND
+X:FILENAME=NOSUCH.WAV
+'''
+steps = ["X^PLAY()", "TICK 100"]
+
+[[case]]
+id = "sound.signals"
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=X
+X:TYPE=SOUND
+X:FILENAME=LINE.WAV
+X:ONSTARTED={LOG^ADD("S");}
+X:ONFINISHED={LOG^ADD("F");}
+'''
+steps = ["X^PLAY()", "TICK 200", "TICK 150", "TICK 100", "X^PLAY()", "X^STOP()", "TICK 10", "X^PLAY()", "X^STOP(FALSE)", "TICK 10", "X^STOP()", "TICK 10"]
+
+[[case]]
+id = "sound.signals.play-from-finish"
+description = "ONFINISHED that loads and plays the next line, once."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=NEXT
+NEXT:TYPE=BEHAVIOUR
+NEXT:CODE={LOG^ADD("F");X^LOAD("LONG.WAV");X^PLAY();X^REMOVEBEHAVIOUR("ONFINISHED");}
+
+OBJECT=X
+X:TYPE=SOUND
+X:FILENAME=LINE.WAV
+X:ONSTARTED={LOG^ADD("S");}
+X:ONFINISHED=NEXT
+'''
+steps = ["X^PLAY()", "TICK 200", "TICK 150", "TICK 300", "TICK 400"]
+
+[[case]]
+id = "sound.isplaying"
+description = "The probe as a step of its own."
+steps = ["X^ISPLAYING()", "X^PLAY()", "X^ISPLAYING()", "TICK 400", "X^ISPLAYING()"]

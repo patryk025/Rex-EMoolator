@@ -1,0 +1,174 @@
+# SEQUENCE in a scene with a window (see animo.toml): two roosters talking in turn, built
+# like gadaja.seq. There is one GADA_1 for each, because the engine picks at random among
+# several. An animation is named by its object, as in the later games. The root has the name
+# of the file and picks a conversation by the argument of PLAY.
+#
+# PIKLIB 6.1 only reads lower-case keys and crashes on this file.
+
+[defaults]
+tags = ["sequence"]
+window = true
+read = ["X^ISPLAYING()", "KOG^GETEVENTNAME()", "KOG^GETCFRAMEINEVENT()", "KOG^ISPLAYING()", "KUR^GETEVENTNAME()", "KUR^GETCFRAMEINEVENT()", "KUR^ISPLAYING()"]
+cnv = '''
+OBJECT=KOG
+KOG:TYPE=ANIMO
+KOG:FILENAME=KOG.ANN
+KOG:TOCANVAS=TRUE
+KOG:VISIBLE=TRUE
+KOG:FPS=10
+
+OBJECT=KUR
+KUR:TYPE=ANIMO
+KUR:FILENAME=KUR.ANN
+KUR:TOCANVAS=TRUE
+KUR:VISIBLE=TRUE
+KUR:FPS=10
+
+OBJECT=X
+X:TYPE=SEQUENCE
+X:FILENAME=GADAJA.SEQ
+'''
+files."GADAJA.SEQ" = '''
+NAME = GADAJA
+GADAJA:TYPE = SEQUENCE
+GADAJA:MODE = PARAMETER
+GADAJA:SEQEVENT:ROZMOWA = 1
+GADAJA:SEQEVENT:FINAL = 2
+GADAJA:SEQEVENT:RUCHY = 3
+
+NAME = ROZMOWA
+ROZMOWA:TYPE = SEQUENCE
+ROZMOWA:MODE = SEQUENCE
+ROZMOWA:ADD GADAJA
+
+NAME = R1
+R1:TYPE = SPEAKING
+R1:ANIMOFN = KOG
+R1:PREFIX = GADA
+R1:WAVFN = KOG_1.WAV
+R1:STARTING = TRUE
+R1:ENDING = TRUE
+R1:ADD ROZMOWA
+
+NAME = R2
+R2:TYPE = SPEAKING
+R2:ANIMOFN = KUR
+R2:PREFIX = GADA
+R2:WAVFN = KUR_1.WAV
+R2:STARTING = TRUE
+R2:ENDING = TRUE
+R2:ADD ROZMOWA
+
+NAME = FINAL
+FINAL:TYPE = SPEAKING
+FINAL:ANIMOFN = KOG
+FINAL:PREFIX = GADA
+FINAL:WAVFN = KOG_1.WAV
+FINAL:STARTING = FALSE
+FINAL:ENDING = FALSE
+FINAL:ADD GADAJA
+
+NAME = RUCHY
+RUCHY:TYPE = SEQUENCE
+RUCHY:MODE = SEQUENCE
+RUCHY:ADD GADAJA
+
+NAME = S1
+S1:FILENAME = KOG
+S1:EVENT = GADA_START
+S1:TYPE = SIMPLE
+S1:ADD RUCHY
+
+NAME = S2
+S2:FILENAME = KUR
+S2:EVENT = GADA_STOP
+S2:TYPE = SIMPLE
+S2:ADD RUCHY
+'''
+
+[defaults.media."KOG.ANN"]
+fps = 10
+images = [[8, 4, 30, 20], [10, 6, 33, 21]]
+events = [{ name = "GADA_START", frames = [0, 1] }, { name = "GADA_1", frames = [0, 1, 0] }, { name = "GADA_STOP", frames = [1, 0] }]
+
+[defaults.media."KUR.ANN"]
+fps = 10
+images = [[8, 4, 130, 20], [10, 6, 133, 21]]
+events = [{ name = "GADA_START", frames = [0, 1] }, { name = "GADA_1", frames = [0, 1] }, { name = "GADA_STOP", frames = [1, 0] }]
+
+[defaults.media."KOG_1.WAV"]
+ms = 450
+
+[defaults.media."KUR_1.WAV"]
+ms = 250
+
+[[case]]
+id = "sequence.simple"
+description = "Two SIMPLE elements, one after the other."
+steps = ['X^PLAY("RUCHY")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "sequence.speaking"
+description = "One line without START and STOP: GADA_1 repeats as long as the sound plays."
+steps = ['X^PLAY("FINAL")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "sequence.conversation"
+description = "Both roosters: START, the talking while the sound plays, STOP, then the other one."
+steps = ['X^PLAY("ROZMOWA")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "sequence.stop"
+steps = ['X^PLAY("ROZMOWA")', "TICK 100", "TICK 100", "TICK 100", "X^STOP()", "TICK 100", 'X^PLAY("RUCHY")', "TICK 100", "X^STOP(FALSE)", "TICK 100"]
+
+[[case]]
+id = "sequence.pause-resume"
+steps = ['X^PLAY("RUCHY")', "TICK 100", "X^PAUSE()", "TICK 100", "TICK 100", "X^RESUME()", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "sequence.play.again"
+description = "PLAY of another conversation while one is running."
+steps = ['X^PLAY("RUCHY")', "TICK 100", 'X^PLAY("FINAL")', "TICK 100", "TICK 100"]
+
+[[case]]
+id = "sequence.play.unknown"
+steps = ['X^PLAY("NOSUCH")', "TICK 100"]
+
+[[case]]
+id = "sequence.signals"
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=KOG
+KOG:TYPE=ANIMO
+KOG:FILENAME=KOG.ANN
+KOG:TOCANVAS=TRUE
+KOG:VISIBLE=TRUE
+KOG:FPS=10
+KOG:ONSTARTED={LOG^ADD("s");}
+KOG:ONFINISHED={LOG^ADD("f");}
+
+OBJECT=KUR
+KUR:TYPE=ANIMO
+KUR:FILENAME=KUR.ANN
+KUR:TOCANVAS=TRUE
+KUR:VISIBLE=TRUE
+KUR:FPS=10
+KUR:ONSTARTED={LOG^ADD("z");}
+KUR:ONFINISHED={LOG^ADD("k");}
+
+OBJECT=X
+X:TYPE=SEQUENCE
+X:FILENAME=GADAJA.SEQ
+X:ONSTARTED={LOG^ADD("S");}
+X:ONFINISHED={LOG^ADD("F");}
+X:ONFINISHED^RUCHY={LOG^ADD("R");}
+'''
+steps = ['X^PLAY("RUCHY")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", 'X^PLAY("ROZMOWA")', "TICK 100", "X^STOP()", 'X^PLAY("ROZMOWA")', "X^STOP(FALSE)"]
+
+[[case]]
+id = "sequence.isplaying"
+steps = ["X^ISPLAYING()", 'X^PLAY("RUCHY")', "X^ISPLAYING()", "TICK 100", "X^STOP(FALSE)", "X^ISPLAYING()"]

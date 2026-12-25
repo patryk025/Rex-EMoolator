@@ -1,0 +1,67 @@
+# IMAGE in a scene with a window (see animo.toml). In a generated picture the left half is
+# opaque and red, the right half transparent.
+
+[defaults]
+tags = ["image"]
+window = true
+read = ["X^GETPOSITIONX()", "X^GETPOSITIONY()", "X^GETWIDTH()", "X^GETHEIGHT()"]
+cnv = '''
+OBJECT=X
+X:TYPE=IMAGE
+X:FILENAME=PIC.IMG
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+'''
+media."PIC.IMG" = { image = [8, 4, 30, 20] }
+media."BIG.IMG" = { image = [20, 10, 100, 50] }
+
+[[case]]
+id = "image.position"
+steps = ["X^MOVE(5,-3)", "X^SETPOSITION(100,50)", "X^MOVE(-200,-200)", "X^GETCENTERX()", "X^GETCENTERY()"]
+
+[[case]]
+id = "image.setanchor.${where}"
+each.where = ["CENTER", "RIGHTLOWER"]
+steps = ['X^SETANCHOR("${where}")', "X^SETPOSITION(100,50)", "X^MOVE(1,2)"]
+
+[[case]]
+id = "image.hide-show"
+steps = ["X^HIDE()", "X^MOVE(1,1)", "X^SHOW()"]
+
+[[case]]
+id = "image.load"
+steps = ['X^LOAD("BIG.IMG")', "X^MOVE(1,1)", 'X^LOAD("PIC.IMG")']
+
+[[case]]
+id = "image.getalpha"
+description = "Column 36 is opaque on the screen (26 in the picture) and transparent counted from the picture's edge."
+steps = ["X^GETALPHA(15,15)", "X^GETALPHA(36,15)", "X^GETALPHA(60,15)"]
+media."PIC.IMG" = { image = [64, 40, 10, 10] }
+
+[[case]]
+id = "image.getpixel"
+description = "The colour is the same everywhere in the picture."
+steps = ["X^GETPIXEL(15,15)", "X^GETPIXEL(36,15)"]
+media."PIC.IMG" = { image = [64, 40, 10, 10] }
+
+[[case]]
+id = "image.isat"
+description = "ISAT(x,y,check transparency)."
+steps = ["X^ISAT(31,21,FALSE)", "X^ISAT(36,21,FALSE)", "X^ISAT(36,21,TRUE)", "X^ISAT(10,10,TRUE)"]
+
+[[case]]
+id = "image.setpriority"
+steps = ["X^SETPRIORITY(5)", "X^MOVE(1,1)"]
+
+[[case]]
+id = "image.getpriority"
+steps = ["X^GETPRIORITY()", "X^SETPRIORITY(5)", "X^GETPRIORITY()"]
+
+[[case]]
+id = "image.setopacity"
+steps = ["X^SETOPACITY(100)", "X^SETOPACITY(255)"]
+
+[[case]]
+id = "image.getters"
+description = "The probes as steps of their own."
+steps = ["X^MOVE(5,6)", "X^GETPOSITIONX()", "X^GETPOSITIONY()", "X^GETWIDTH()", "X^GETHEIGHT()"]

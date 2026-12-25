@@ -1,0 +1,127 @@
+# MOUSE in a scene with a window; the MOUSE steps are explained in button.toml.
+#
+# The object is called MOUSE, as in the games: engines before BlooMoo from Nemo know it by
+# that name, and with another one its methods do nothing or crash.
+
+[defaults]
+tags = ["mouse"]
+window = true
+read = ["MOUSE^GETPOSX()", "MOUSE^GETPOSY()"]
+cnv = '''
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+'''
+
+[[case]]
+id = "mouse.position"
+steps = ["MOUSE MOVE 30 40", "MOUSE^GETPOSX()", "MOUSE^GETPOSY()", "MOUSE DOWN 30 40", "MOUSE MOVE 70 80", "MOUSE UP 70 80", "MOUSE^GETPOSX()"]
+
+[[case]]
+id = "mouse.setposition"
+steps = ["MOUSE MOVE 30 40", "MOUSE^SETPOSITION(200,150)", "MOUSE^GETPOSX()", "MOUSE^GETPOSY()", "MOUSE MOVE 220 170"]
+
+[[case]]
+id = "mouse.hide-show"
+steps = ["MOUSE MOVE 30 40", "MOUSE^HIDE()", "MOUSE MOVE 31 41", "MOUSE^SHOW()", "MOUSE MOVE 32 42"]
+
+[[case]]
+id = "mouse.disable-enable"
+steps = ["MOUSE MOVE 30 40", "MOUSE^DISABLE()", "MOUSE MOVE 50 60", "MOUSE^ENABLE()", "MOUSE MOVE 70 80"]
+
+[[case]]
+id = "mouse.set"
+steps = ['MOUSE^SET("ACTIVE")', 'MOUSE^SET("ARROW")']
+
+[[case]]
+id = "mouse.signals"
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+MOUSE:ONCLICK={LOG^ADD("C");}
+MOUSE:ONRELEASE={LOG^ADD("R");}
+MOUSE:ONMOVE={LOG^ADD("m");}
+'''
+steps = ["MOUSE MOVE 30 40", "MOUSE DOWN 30 40", "MOUSE UP 30 40"]
+
+[[case]]
+id = "mouse.signals.button-name"
+description = "A signal for one button of the mouse, next to the plain one."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+MOUSE:ONCLICK={LOG^ADD("C");}
+MOUSE:ONCLICK^LEFT={LOG^ADD("L");}
+MOUSE:ONCLICK^RIGHT={LOG^ADD("P");}
+MOUSE:ONRELEASE^LEFT={LOG^ADD("l");}
+'''
+steps = ["MOUSE DOWN 30 40", "MOUSE UP 30 40"]
+
+[[case]]
+id = "mouse.signals.disablesignal"
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+MOUSE:ONCLICK={LOG^ADD("C");}
+MOUSE:ONRELEASE={LOG^ADD("R");}
+MOUSE:ONMOVE={LOG^ADD("m");}
+'''
+steps = ["MOUSE^DISABLESIGNAL()", "MOUSE MOVE 30 40", "MOUSE DOWN 30 40", "MOUSE UP 30 40", "MOUSE^ENABLESIGNAL()", "MOUSE MOVE 31 41", "MOUSE DOWN 31 41", "MOUSE UP 31 41"]
+
+[[case]]
+id = "mouse.signals.disable"
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+MOUSE:ONCLICK={LOG^ADD("C");}
+MOUSE:ONRELEASE={LOG^ADD("R");}
+MOUSE:ONMOVE={LOG^ADD("m");}
+'''
+steps = ["MOUSE^DISABLE()", "MOUSE MOVE 30 40", "MOUSE DOWN 30 40", "MOUSE UP 30 40", "MOUSE^ENABLE()", "MOUSE MOVE 31 41", "MOUSE DOWN 31 41", "MOUSE UP 31 41"]
+
+[[case]]
+id = "mouse.disable.button"
+description = "Whether a button works while the mouse is disabled."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=MOUSE
+MOUSE:TYPE=MOUSE
+
+OBJECT=B
+B:TYPE=BUTTON
+B:ENABLE=TRUE
+B:VISIBLE=TRUE
+B:DRAGGABLE=FALSE
+B:RECT=100,100,140,120
+B:ONFOCUSON={LOG^ADD("+");}
+B:ONCLICKED={LOG^ADD("C");}
+'''
+steps = ["MOUSE^DISABLE()", "MOUSE MOVE 105 105", "MOUSE DOWN 105 105", "MOUSE UP 105 105", "MOUSE MOVE 10 10", "MOUSE^ENABLE()", "MOUSE MOVE 105 105", "MOUSE DOWN 105 105", "MOUSE UP 105 105"]
+
+[[case]]
+id = "mouse.position.whole-numbers"
+description = "Coordinates that a float on the way could round down."
+steps = ["MOUSE MOVE 210 160", "MOUSE MOVE 160 210", "MOUSE MOVE 799 599", "MOUSE MOVE 0 0"]

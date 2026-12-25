@@ -1,0 +1,322 @@
+# ANIMO in a scene with a window (see pikhost). A step "TICK <ms>" is one frame of the game
+# that took <ms>. The entries of `read` with a call are probes: made after every step, so a
+# difference points at the step before them. No handlers here, except in the signal cases,
+# as every method a handler calls would share the blame.
+#
+# TOCANVAS=TRUE as in the games: without it the object is not on the screen and has no
+# priority there.
+#
+# KOG.ANN is generated (media.py). Its events follow the talking animals of the games:
+# a start, the talking itself, a stop. OTHER.ANN is something else to LOAD.
+
+[defaults]
+tags = ["animo"]
+window = true
+read = [
+    "X^ISPLAYING()", "X^GETEVENTNAME()", "X^GETFRAME()", "X^GETCFRAMEINEVENT()", "X^GETFRAMENAME()",
+    "X^GETPOSITIONX()", "X^GETPOSITIONY()", "X^GETWIDTH()", "X^GETHEIGHT()", "X^ISVISIBLE()",
+]
+cnv = '''
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:FPS=10
+'''
+
+[defaults.media."KOG.ANN"]
+fps = 10
+images = [[8, 4, 30, 20], [10, 6, 33, 21], [12, 6, 36, 22]]
+events = [
+    { name = "GADA_START", frames = [0, 1] },
+    { name = "GADA_1", frames = [0, 1, 2, 1], offsets = [[0, 0], [2, 1], [4, 2], [1, 1]] },
+    { name = "GADA_STOP", frames = [1, 0] },
+]
+
+[defaults.media."OTHER.ANN"]
+fps = 5
+images = [[20, 10, 100, 50], [16, 8, 104, 52]]
+events = [{ name = "IDZIE", frames = [0, 1, 0] }]
+
+[[case]]
+id = "animo.getters"
+description = "What a loaded animation says about itself."
+steps = [
+    "X^GETNOE()", "X^GETNOF()", 'X^GETNOFINEVENT("GADA_1")', "X^GETMAXWIDTH()", "X^GETMAXHEIGHT()",
+    "X^GETCENTERX()", "X^GETCENTERY()", "X^GETENDX()", "X^GETENDY()", "X^GETCURRFRAMEPOSX()", "X^GETCURRFRAMEPOSY()",
+    "X^GETPRIORITY()", "X^GETOPACITY()",
+]
+
+[[case]]
+id = "animo.getframeno"
+description = "On its own, as PIKLIB 6.1 and 7.1 crash on it."
+steps = ["X^GETFRAMENO()", 'X^PLAY("GADA_1")', "TICK 100", "X^GETFRAMENO()"]
+
+[[case]]
+id = "animo.play"
+description = "An event from its first frame to its end, and what is left on the screen."
+steps = ['X^PLAY("GADA_1")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.play.short-frames"
+description = "Frames of 30 ms at 10 FPS: when the next picture is due."
+steps = ['X^PLAY("GADA_1")', "TICK 30", "TICK 30", "TICK 30", "TICK 30", "TICK 30", "TICK 30", "TICK 30", "TICK 30", "TICK 30"]
+
+[[case]]
+id = "animo.play.long-frame"
+description = "One frame of 1000 ms moves on by one picture, not by ten."
+steps = ['X^PLAY("GADA_1")', "TICK 1000", "TICK 1", "TICK 99", "TICK 100"]
+
+[[case]]
+id = "animo.play.again"
+description = "PLAY of the running event, then of another one."
+steps = ['X^PLAY("GADA_1")', "TICK 100", "TICK 100", 'X^PLAY("GADA_1")', "TICK 100", 'X^PLAY("GADA_STOP")', "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.play.after-end"
+steps = ['X^PLAY("GADA_STOP")', "TICK 100", "TICK 100", "TICK 100", 'X^PLAY("GADA_STOP")', "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.play.lower-case"
+steps = ['X^PLAY("gada_1")', "TICK 100"]
+
+[[case]]
+id = "animo.play.unknown-event"
+steps = ['X^PLAY("NOSUCH")', "TICK 100", 'X^PLAY("GADA_1")', "TICK 100"]
+
+[[case]]
+id = "animo.play.no-argument"
+steps = ["X^PLAY()", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.play.hidden"
+description = "PLAY of a hidden animation."
+steps = ["X^HIDE()", 'X^PLAY("GADA_1")', "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.play.event-without-frames"
+description = "An event with no frames, like NOEVENT in the files of the games."
+steps = ['X^PLAY("NOEVENT")', "TICK 100", 'X^PLAY("GADA_1")', "TICK 100"]
+media."KOG.ANN" = { fps = 10, images = [[8, 4, 30, 20], [10, 6, 33, 21]], events = [{ name = "GADA_1", frames = [0, 1] }, { name = "NOEVENT", frames = [] }] }
+
+[[case]]
+id = "animo.play.loop"
+description = "An event whose frames 1 to 2 repeat twice."
+steps = ['X^PLAY("LOOP")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+media."KOG.ANN" = { fps = 10, images = [[8, 4, 30, 20], [10, 6, 33, 21], [12, 6, 36, 22]], events = [{ name = "LOOP", frames = [0, 1, 2, 0], loop = [1, 2, 2] }] }
+
+[[case]]
+id = "animo.nplay"
+description = "NPLAY takes the number of the event."
+steps = ["X^NPLAY(1)", "TICK 100", "X^NPLAY(2)", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.stop"
+description = "STOP in the middle leaves the picture; a later frame changes nothing."
+steps = ['X^PLAY("GADA_1")', "TICK 100", "X^STOP()", "TICK 100", "X^STOP()", 'X^PLAY("GADA_1")', "TICK 100", "X^STOP(FALSE)", "TICK 100"]
+
+[[case]]
+id = "animo.pause-resume"
+steps = ['X^PLAY("GADA_1")', "TICK 100", "X^PAUSE()", "TICK 100", "TICK 100", "X^RESUME()", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.resume.not-paused"
+steps = ["X^RESUME()", "TICK 100", 'X^PLAY("GADA_1")', "X^RESUME()", "TICK 100"]
+
+[[case]]
+id = "animo.setframe"
+description = "SETFRAME(event,frame) and SETFRAME(picture)."
+steps = ['X^SETFRAME("GADA_1",2)', 'X^SETFRAME("GADA_STOP",0)', "X^SETFRAME(2)", "X^SETFRAME(0)"]
+
+[[case]]
+id = "animo.setframe.playing"
+steps = ['X^PLAY("GADA_1")', "TICK 100", 'X^SETFRAME("GADA_1",0)', "TICK 100", 'X^SETFRAME("GADA_STOP",1)', "TICK 100"]
+
+[[case]]
+id = "animo.setframe.past-the-end"
+steps = ['X^SETFRAME("GADA_1",9)', "TICK 100"]
+
+[[case]]
+id = "animo.setframe.hidden"
+steps = ["X^HIDE()", 'X^SETFRAME("GADA_1",1)', "X^SHOW()"]
+
+[[case]]
+id = "animo.next-and-previous-frame"
+description = "NEXTFRAME and PREVFRAME step through the event, also past its ends."
+steps = ['X^SETFRAME("GADA_1",2)', "X^NEXTFRAME()", "X^NEXTFRAME()", "X^NEXTFRAME()", "X^PREVFRAME()", "X^PREVFRAME()", "X^PREVFRAME()"]
+
+[[case]]
+id = "animo.previous-frame"
+steps = ['X^SETFRAME("GADA_1",2)', "X^PREVFRAME()", "X^PREVFRAME()", "X^PREVFRAME()"]
+
+[[case]]
+id = "animo.hide-show"
+steps = ["X^HIDE()", "X^HIDE()", "X^SHOW()", 'X^PLAY("GADA_1")', "TICK 100", "X^HIDE()", "TICK 100", "X^SHOW()", "TICK 100"]
+
+[[case]]
+id = "animo.position"
+steps = ["X^SETPOSITION(100,50)", "X^MOVE(5,-3)", "X^MOVE(-200,-200)", "X^SETPOSITION(0,0)"]
+
+[[case]]
+id = "animo.position.playing"
+description = "The offsets of the frames on top of a moved animation."
+steps = ["X^SETPOSITION(100,50)", 'X^PLAY("GADA_1")', "TICK 100", "X^MOVE(5,5)", "TICK 100", "X^SETPOSITION(10,10)", "TICK 100"]
+
+[[case]]
+id = "animo.setanchor.${where}"
+each.where = ["CENTER", "LEFTUPPER", "RIGHTUPPER", "LEFTLOWER", "RIGHTLOWER", "TOP", "BOTTOM", "LEFT", "RIGHT"]
+steps = ['X^SETANCHOR("${where}")', "X^SETPOSITION(100,50)", "X^MOVE(1,2)", 'X^PLAY("GADA_1")', "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.setfps"
+steps = ["X^SETFPS(20)", 'X^PLAY("GADA_1")', "TICK 50", "TICK 50", "X^SETFPS(5)", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.backward"
+steps = ["X^SETBACKWARD()", 'X^PLAY("GADA_1")', "TICK 100", "TICK 100", "X^SETFORWARD()", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.priority-and-opacity"
+steps = ["X^SETPRIORITY(7)", "X^GETPRIORITY()", "X^SETOPACITY(100)", "X^GETOPACITY()", 'X^PLAY("GADA_1")', "TICK 100", "X^GETPRIORITY()"]
+
+[[case]]
+id = "animo.load"
+description = "LOAD of another file, idle and while playing."
+steps = ['X^LOAD("OTHER.ANN")', 'X^PLAY("IDZIE")', "TICK 100", "TICK 200", 'X^LOAD("KOG.ANN")', "TICK 200", 'X^PLAY("GADA_1")', "TICK 200"]
+
+[[case]]
+id = "animo.isnear"
+description = "ISNEAR(object,percent) of two overlapping animations, then of distant ones."
+cnv = '''
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+
+OBJECT=Y
+Y:TYPE=ANIMO
+Y:FILENAME=KOG.ANN
+Y:TOCANVAS=TRUE
+Y:VISIBLE=TRUE
+'''
+steps = ['X^ISNEAR("Y",50)', "Y^MOVE(4,0)", 'X^ISNEAR("Y",10)', 'X^ISNEAR("Y",90)', "Y^MOVE(200,0)", 'X^ISNEAR("Y",1)']
+
+[[case]]
+id = "animo.signals"
+description = "Order of the signals of an event: c frame, S start, F end."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:FPS=10
+X:ONSTARTED={LOG^ADD("S");}
+X:ONFINISHED={LOG^ADD("F");}
+X:ONFRAMECHANGED={LOG^ADD("c");}
+'''
+steps = ['X^PLAY("GADA_STOP")', "TICK 100", "TICK 100", "TICK 100", 'X^PLAY("GADA_1")', "TICK 100", "X^STOP()", 'X^PLAY("GADA_1")', "X^STOP(FALSE)", 'X^SETFRAME("GADA_1",1)', "X^PAUSE()", "X^RESUME()"]
+
+[[case]]
+id = "animo.signals.of-one-event"
+description = "ONFINISHED^GADA_1 next to a plain ONFINISHED, and what $1 is."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:FPS=10
+X:ONSTARTED={LOG^ADD("S");}
+X:ONSTARTED^GADA_1={LOG^ADD("s");}
+X:ONFINISHED={LOG^ADD("F");}
+X:ONFINISHED^GADA_1={LOG^ADD("f");}
+'''
+steps = ['X^PLAY("GADA_STOP")', "TICK 100", "TICK 100", 'X^PLAY("GADA_1")', "TICK 100", "TICK 100", "TICK 100", "TICK 100"]
+
+[[case]]
+id = "animo.signals.play-from-finish"
+description = "ONFINISHED that plays the next event, the chain the talking animals use."
+read = ["LOG"]
+cnv = '''
+OBJECT=LOG
+LOG:TYPE=STRING
+LOG:VALUE=
+
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:FPS=10
+X:ONSTARTED={LOG^ADD("S");}
+X:ONFINISHED^GADA_START={LOG^ADD("1");X^PLAY("GADA_1");}
+X:ONFINISHED^GADA_1={LOG^ADD("2");X^PLAY("GADA_STOP");}
+X:ONFINISHED^GADA_STOP={LOG^ADD("3");}
+'''
+steps = ['X^PLAY("GADA_START")', "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "TICK 100", "X^ISPLAYING()"]
+
+[[case]]
+id = "animo.not-on-canvas"
+description = "TOCANVAS=FALSE: it plays, but has no priority on the screen."
+cnv = '''
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=FALSE
+X:VISIBLE=TRUE
+X:PRIORITY=3
+X:FPS=10
+'''
+steps = ["X^GETPRIORITY()", 'X^PLAY("GADA_1")', "TICK 100", "X^SETPRIORITY(7)", "X^GETPRIORITY()"]
+
+[[case]]
+id = "animo.priority-of-definition"
+cnv = '''
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:PRIORITY=3
+X:FPS=10
+'''
+steps = ["X^GETPRIORITY()", 'X^LOAD("OTHER.ANN")', "X^GETPRIORITY()"]
+
+[[case]]
+id = "animo.getters.playing"
+description = "The calls the other cases use as probes, as steps of their own."
+steps = ['X^PLAY("GADA_1")', "TICK 100", "TICK 100", "X^ISPLAYING()", "X^GETEVENTNAME()", "X^GETFRAME()", "X^GETCFRAMEINEVENT()", "X^GETFRAMENAME()", "X^GETPOSITIONX()", "X^GETPOSITIONY()", "X^GETWIDTH()", "X^GETHEIGHT()", "X^ISVISIBLE()"]
+
+[[case]]
+id = "animo.same-file"
+description = "Two animations of one file, each with its own PRIORITY."
+read = ["X^GETPRIORITY()", "Y^GETPRIORITY()", "X^GETPOSITIONX()", "Y^GETPOSITIONX()", "X^GETEVENTNAME()", "Y^GETEVENTNAME()"]
+cnv = '''
+OBJECT=X
+X:TYPE=ANIMO
+X:FILENAME=KOG.ANN
+X:TOCANVAS=TRUE
+X:VISIBLE=TRUE
+X:PRIORITY=5
+
+OBJECT=Y
+Y:TYPE=ANIMO
+Y:FILENAME=KOG.ANN
+Y:TOCANVAS=TRUE
+Y:VISIBLE=TRUE
+Y:PRIORITY=2
+'''
+steps = ["Y^GETPRIORITY()", "Y^MOVE(4,0)", 'Y^PLAY("GADA_1")', "Y^SETPRIORITY(8)"]
