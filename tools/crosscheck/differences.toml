@@ -62,6 +62,13 @@ en = 'Extreme numbers'
 text_pl = 'Zero, wartości ujemne, przepełnienie i precyzja.'
 text_en = 'Zero, negative values, overflow and precision.'
 
+[[group]]
+id = "media"
+pl = 'Animacje, obrazki, dźwięk i przyciski'
+en = 'Animations, images, sound and buttons'
+text_pl = 'Skrajne przypadki odtwarzania, położenie na ekranie i to, co zwracają metody.'
+text_en = 'Edge cases of playing, the position on the screen and what methods return.'
+
 [[difference]]
 method = "ARRAY.ADDAT"
 group = "array"
@@ -385,3 +392,201 @@ step = 3
 family = "Piklib 6.1"
 pl = 'Piklib 6.1 pisze wartości logiczne małymi literami.'
 en = 'Piklib 6.1 writes logical values in lower case.'
+
+[[difference]]
+method = "ANIMO.PLAY"
+group = "media"
+case = "animo.play.event-without-frames"
+step = 0
+family = "Piklib 8"
+pl = 'Zdarzenie bez klatek oryginał pomija, emulator na nie przechodzi.'
+en = 'The original ignores an event without frames; the emulator switches to it.'
+
+[[difference]]
+method = "ANIMO.LOAD"
+group = "media"
+case = "animo.load"
+step = 4
+family = "Piklib 8"
+pl = 'LOAD w trakcie odtwarzania zatrzymuje animację, w emulatorze nowy plik gra dalej.'
+en = 'LOAD while playing stops the animation; in the emulator the new file goes on playing.'
+
+[[difference]]
+method = "ANIMO.SETFRAME"
+group = "media"
+case = "animo.setframe.past-the-end"
+step = 0
+family = "Piklib 8"
+pl = 'Klatkę spoza zdarzenia oryginał pomija razem z nazwą zdarzenia.'
+en = 'For a frame past the end of the event the original changes nothing, not even the event.'
+
+[[difference]]
+method = "ANIMO.NEXTFRAME"
+group = "media"
+case = "animo.next-and-previous-frame"
+step = 2
+family = "Piklib 8"
+pl = 'Na ostatniej klatce oryginał stoi, emulator wraca na początek.'
+en = 'The original stays on the last frame; the emulator goes back to the first.'
+
+[[difference]]
+method = "ANIMO.PREVFRAME"
+group = "media"
+case = "animo.previous-frame"
+step = 3
+family = "Piklib 8"
+pl = 'Na pierwszej klatce oryginał stoi, emulator skacze na koniec.'
+en = 'The original stays on the first frame; the emulator jumps to the last.'
+
+[[difference]]
+method = "ANIMO.RESUME"
+group = "media"
+case = "animo.resume.not-paused"
+step = 0
+family = "Piklib 8"
+pl = 'Bez wcześniejszego PAUSE oryginał nic nie robi, emulator zaczyna odtwarzać.'
+en = 'Without a PAUSE before it the original does nothing; the emulator starts playing.'
+
+[[difference]]
+method = "ANIMO.SETPOSITION"
+group = "media"
+case = "animo.setanchor.TOP"
+step = 1
+family = "Piklib 8"
+pl = 'Po SETANCHOR: nazw TOP, BOTTOM, LEFT i RIGHT nie zna silnik przed BlooMoo, a na 6.1 i 7.1 nie działa żadna.'
+en = 'After SETANCHOR: engines before BlooMoo do not know TOP, BOTTOM, LEFT and RIGHT, and in 6.1 and 7.1 no anchor works.'
+
+[[difference]]
+method = "ANIMO.MOVE"
+group = "media"
+case = "animo.isnear"
+step = 1
+family = "Piklib 7.1"
+pl = 'Na 6.1 i 7.1 dwa obiekty z tym samym plikiem to jedna animacja: MOVE na Y przesuwa też X.'
+en = 'In 6.1 and 7.1 two objects with the same file are one animation: MOVE of Y moves X too.'
+
+[[difference]]
+method = "ANIMO.GETPRIORITY"
+group = "media"
+case = "animo.not-on-canvas"
+step = 0
+family = "Piklib 8"
+pl = 'Obiekt z TOCANVAS=FALSE nie ma priorytetu na ekranie, więc oryginał zwraca -1.'
+en = 'An object with TOCANVAS=FALSE has no priority on the screen, so the original returns -1.'
+
+[[difference]]
+method = "ANIMO.ISNEAR"
+group = "media"
+case = "animo.isnear"
+step = 0
+family = "Piklib 6.1"
+pl = 'Tylko na 6.1: wartości logiczne są pisane małymi literami.'
+en = 'Only in 6.1: logical values are written in lower case.'
+
+[[difference]]
+method = "ANIMO.ISPLAYING"
+group = "media"
+case = "animo.signals.play-from-finish"
+step = 10
+family = "Piklib 6.1"
+pl = 'Tylko na 6.1: wartości logiczne są pisane małymi literami.'
+en = 'Only in 6.1: logical values are written in lower case.'
+
+[[difference]]
+method = "IMAGE.SETPOSITION"
+group = "media"
+case = "image.setanchor.CENTER"
+step = 1
+family = "Piklib 8"
+pl = 'Po SETANCHOR oryginał odejmuje także położenie zapisane w pliku. Na 6.1 i 7.1 SETANCHOR nie działa.'
+en = 'After SETANCHOR the original also subtracts the position stored in the file. In 6.1 and 7.1 SETANCHOR does nothing.'
+
+[[difference]]
+method = "IMAGE.GETCENTERX"
+group = "media"
+case = "image.position"
+step = 3
+family = "Piklib 8"
+pl = 'Oryginał liczy (x + szerokość) / 2, a nie x + szerokość / 2.'
+en = 'The original calculates (x + width) / 2, not x + width / 2.'
+
+[[difference]]
+method = "IMAGE.GETCENTERY"
+group = "media"
+case = "image.position"
+step = 4
+family = "Piklib 8"
+pl = 'Oryginał liczy (y + wysokość) / 2, a nie y + wysokość / 2.'
+en = 'The original calculates (y + height) / 2, not y + height / 2.'
+
+[[difference]]
+method = "IMAGE.GETALPHA"
+group = "media"
+case = "image.getalpha"
+step = 0
+family = "Piklib 8"
+pl = 'Bajt ze znakiem: pełne krycie to -1, nie 255.'
+en = 'A signed byte: fully opaque is -1, not 255.'
+
+[[difference]]
+method = "IMAGE.GETPIXEL"
+group = "media"
+case = "image.getpixel"
+step = 0
+family = "Piklib 8"
+pl = 'Kolor to 16 bitów ze znakiem.'
+en = 'The colour is 16 bits with a sign.'
+
+[[difference]]
+method = "SOUND.LOAD"
+group = "media"
+case = "sound.load"
+step = 0
+family = "Piklib 8"
+pl = 'Od Piklib 8 LOAD zwraca, czy się udało.'
+en = 'From Piklib 8 on LOAD returns whether it worked.'
+
+[[difference]]
+method = "SOUND.PLAY"
+group = "media"
+case = "sound.missing-file"
+step = 0
+family = "Piklib 8"
+pl = 'Dźwięk bez pliku nie gra, a w emulatorze ISPLAYING mówi TRUE.'
+en = 'A sound without its file does not play; in the emulator ISPLAYING says TRUE.'
+
+[[difference]]
+method = "SEQUENCE.PLAY"
+group = "media"
+case = "sequence.play.unknown"
+step = 0
+family = "Piklib 8"
+pl = 'Po PLAY nieznanego zdarzenia oryginalna sekwencja zostaje w stanie „gra”.'
+en = 'After PLAY of an unknown event the original sequence stays in the state "playing".'
+
+[[difference]]
+method = "ANIMO.ISVISIBLE"
+group = "media"
+case = "animo.getters.playing"
+step = 12
+family = "Piklib 6.1"
+pl = 'Tylko na 6.1: wartości logiczne są pisane małymi literami.'
+en = 'Only in 6.1: logical values are written in lower case.'
+
+[[difference]]
+method = "BUTTON.SETSTD"
+group = "media"
+case = "button.setstd"
+step = 0
+family = "Piklib 8"
+pl = 'Oryginał zdejmuje stary obrazek z ekranu, ale nie zmienia widoczności żadnego z nich.'
+en = 'The original takes the old picture off the screen but changes the visibility of neither.'
+
+[[difference]]
+method = "BUTTON.DISABLEBUTVISIBLE"
+group = "media"
+case = "button.disable-but-visible"
+step = 3
+family = "Piklib 6.1"
+pl = 'Tylko na 6.1: po DISABLE nie pokazuje z powrotem obrazka.'
+en = 'Only in 6.1: after DISABLE it does not bring the picture back.'

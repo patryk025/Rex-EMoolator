@@ -21,7 +21,7 @@ Metoda jest tu, gdy przynajmniej jeden przypadek wypada inaczej na silniku, któ
 
 ## Czego testy jeszcze nie rozstrzygają {#open}
 
-Słupki pokazują, w ilu miejscach skryptów gier metoda jest wywoływana. Większość metod bez wyniku potrzebuje okna, grafiki lub dźwięku. Różnica nie ma ustalonego sprawcy, gdy w jednym kroku testu działa kilka metod naraz.
+Słupki pokazują, w ilu miejscach skryptów gier metoda jest wywoływana. Metoda bez wyniku nie ma jeszcze przypadku testowego albo oryginał się w nim wywala. Różnica nie ma ustalonego sprawcy, gdy w jednym kroku testu działa kilka metod naraz.
 
 <div id="crosscheck-queue"></div>
 

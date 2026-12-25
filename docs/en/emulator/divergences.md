@@ -21,7 +21,7 @@ A method is listed when at least one case comes out differently on an engine tha
 
 ## What the tests do not settle yet {#open}
 
-The bars show in how many places of the game scripts a method is called. Most methods without a result need a window, graphics, or sound. A difference has no isolated cause when several methods run in one test step.
+The bars show in how many places of the game scripts a method is called. A method without a result has no test case yet, or the original crashes in it. A difference has no isolated cause when several methods run in one test step.
 
 <div id="crosscheck-queue"></div>
 
